@@ -62,6 +62,8 @@ For each proposal in `docs/tech_debt/improvements/`:
 
 The expected compression percentages in proposal documents are hypotheses until measured against this corpus and additional task-specific evaluation.
 
+Current evaluation order after schema factoring: finish the AST evaluation/contract work, then run the Entity Dictionary multi-message amortization experiment, then revisit priority-threshold experiments. Entity Dictionary remains opt-in during the wait; its one-shot provider result was negative, and amortized reuse is still only a hypothesis. See `docs/tech_debt/improvements/entity_dictionary.md` for its decision gate and required report fields.
+
 ## 6. Hardening and release tags
 
 After the baseline is established, continue with `hardening_pass_checklist.md`. Create a hardening tag only after its runtime, test, benchmark, and documentation acceptance criteria have actually passed. A baseline tag and a hardening-completion tag represent different checkpoints.

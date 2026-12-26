@@ -10,6 +10,7 @@ export interface SMAGEOptions {
     baselineFreeze?: boolean;
     tierPolicy?: "baseline" | "relevanceFirst";
     schemaFactoring?: boolean;
+    entityDictionary?: boolean;
 
     // Provider‑specific CCR shaping metadata
     provider?: string;
@@ -42,3 +43,9 @@ export {
     factorJsonRecords,
     restoreFactoredJson,
 } from "./transform/schemaFactoring.js";
+export {
+    COMPACT_ENTITY_DICTIONARY_INSTRUCTIONS,
+    factorRepeatedEntities,
+    factorRepeatedEntitiesCompact,
+    restoreRepeatedEntities,
+} from "./transform/entityDictionary.js";

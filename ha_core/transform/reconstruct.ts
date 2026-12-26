@@ -2,6 +2,7 @@ import type { SMAGEMessage } from "../index.js";
 import type { CCRAnchor } from "./anchor.js";
 import { applyAnchor } from "./anchor.js";
 import { restoreFactoredJson } from "./schemaFactoring.js";
+import { restoreRepeatedEntities } from "./entityDictionary.js";
 
 /**
  * CCR Reconstruction (Stage 1)
@@ -20,26 +21,47 @@ export function reconstruct(
     session?: string,
 ): SMAGEMessage[] {
     const restoreMessage = (message: SMAGEMessage): SMAGEMessage => {
-        const reference = message.meta?.schemaReference;
+        if (!session || typeof message.content !== "string") return message;
+        let content = message.content;
+        let meta = { ...message.meta };
+
         if (
-            !session ||
-            message.meta?.schemaFactored !== true ||
-            typeof reference !== "string" ||
-            typeof message.content !== "string"
+            meta.entityFactored === true &&
+            typeof meta.entityReference === "string"
         ) {
-            return message;
+            const restored = restoreRepeatedEntities(
+                content,
+                session,
+                meta.entityReference,
+            );
+            if (restored !== null) {
+                content = restored;
+                delete meta.entityFactored;
+                delete meta.entityReference;
+                delete meta.entityTokenEstimate;
+            }
         }
 
-        const content = restoreFactoredJson(message.content, session, reference);
-        if (content === null) return message;
+        if (
+            meta.schemaFactored === true &&
+            typeof meta.schemaReference === "string"
+        ) {
+            const restored = restoreFactoredJson(
+                content,
+                session,
+                meta.schemaReference,
+            );
+            if (restored !== null) {
+                content = restored;
+                delete meta.schemaFactored;
+                delete meta.schemaReference;
+                delete meta.schemaTokenEstimate;
+            }
+        }
 
-        const {
-            schemaFactored: _schemaFactored,
-            schemaReference: _schemaReference,
-            schemaTokenEstimate: _schemaTokenEstimate,
-            ...meta
-        } = message.meta ?? {};
-        return { ...message, content, meta };
+        return content === message.content && meta === message.meta
+            ? message
+            : { ...message, content, meta };
     };
 
     // 1. Build anchor spine (system + lastUser + lastAssistant + lastTool)

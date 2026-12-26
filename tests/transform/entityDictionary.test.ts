@@ -5,12 +5,14 @@ import {
     restoreRepeatedEntities,
 } from "../../ha_core/transform/entityDictionary.js";
 import { entityDictionaryFixtures } from "./entityDictionaryFixtures.js";
+import { applyPayloadCompression } from "../../ha_core/transform/payload.js";
+import { reconstruct } from "../../ha_core/transform/reconstruct.js";
 
 // this file tests:
 // entity dictionary factoring, restoration logic;
 // ensures repeated title-cased multiword names are correctly factored into a dictionary, restored;
 // verifies factoring only occurs when results is positive net savings.
-describe("archived entity dictionary codec", () => {
+describe("opt-in entity dictionary codec and CCR integration", () => {
     it("factors only when the inline dictionary packet has positive net savings", () => {
         for (const fixture of entityDictionaryFixtures) {
             const factored = factorRepeatedEntities(
@@ -198,6 +200,41 @@ describe("archived entity dictionary codec", () => {
         for (const content of malformed) {
             expect(restoreRepeatedEntities(content, session, compact.reference)).toBeNull();
         }
+    });
+
+    it("factors only when enabled and restores in the same session", async () => {
+        const fixture = entityDictionaryFixtures.find(
+            (candidate) => candidate.id === "repeated-project-identifiers",
+        );
+        if (!fixture) throw new Error("Repeated project fixture missing");
+        const source = {
+            role: "user" as const,
+            content: fixture.content,
+            meta: { priority: 1 },
+        };
+        const session = "entity-ccr-session";
+
+        const disabled = await applyPayloadCompression([source], {}, session);
+        expect(disabled[0]?.content).toBe(fixture.content);
+
+        const frozen = await applyPayloadCompression(
+            [source],
+            { entityDictionary: true, baselineFreeze: true },
+            session,
+        );
+        expect(frozen[0]?.content).toBe(fixture.content);
+
+        const enabled = await applyPayloadCompression(
+            [source],
+            { entityDictionary: true },
+            session,
+        );
+        expect(enabled[0]?.meta?.entityFactored).toBe(true);
+        expect(enabled[0]?.content).not.toBe(fixture.content);
+
+        const restored = reconstruct(enabled, {}, session);
+        expect(restored[0]?.content).toBe(fixture.content);
+        expect(restored[0]?.meta?.entityFactored).toBeUndefined();
     });
 
 });

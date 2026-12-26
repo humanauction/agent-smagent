@@ -156,7 +156,7 @@ export class CCRPipeline {
         );
 
         // 6. RECONSTRUCT
-        const reconstructed = reconstruct(windowed, anchor);
+        const reconstructed = reconstruct(windowed, anchor, session);
 
         safeTelemetry(() =>
             this.telemetry.record({
