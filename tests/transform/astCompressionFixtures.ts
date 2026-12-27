@@ -8,6 +8,7 @@ export type AstCompressionFixtureCategory =
     | "types"
     | "decorators"
     | "comments-and-directives"
+    | "source-formatting"
     | "code-like-strings"
     | "malformed"
     | "unsupported";
@@ -105,6 +106,22 @@ export const answer = 42; // trailing comment
 `,
         expectedParse: "clean",
         evaluationNote: "Shebang, compiler directive, documentation and trailing comments.",
+    },
+    {
+        id: "bom-crlf-trailing-space",
+        category: "source-formatting",
+        fileName: "bom-crlf-trailing-space.ts",
+        content: "\uFEFF// retain BOM, CRLF, and trailing spaces\r\nexport const formatted=1;  \r\n",
+        expectedParse: "clean",
+        evaluationNote: "Exact-source contract probe for BOM, CRLF line endings, and trailing spaces.",
+    },
+    {
+        id: "unicode-normalization-preserved",
+        category: "source-formatting",
+        fileName: "unicode-normalization-preserved.ts",
+        content: `export const composed = "café";\nexport const decomposed = "cafe\u0301";\n`,
+        expectedParse: "clean",
+        evaluationNote: "Unicode code points must be retained without normalization.",
     },
     {
         id: "code-like-strings",
