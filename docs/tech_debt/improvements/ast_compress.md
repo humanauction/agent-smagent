@@ -1,6 +1,6 @@
 # Improvement Proposal: AST Compression for Code
 
-Status: fixture corpus, parser/printer selection, and the lossless reconstruction contract are defined; round-trip characterization and evaluation remain. No AST parser/encoder or source reconstruction module exists in the CCR transforms. Do not integrate an AST transform into CCR until the evaluation contract below is satisfied.
+Status: fixture corpus, parser/printer selection, and lossless reconstruction contract are defined; parser/printer characterization and one full-packet token experiment are complete. The tested printer-plus-reversible-diff packet failed the token-savings gate. No AST parser/encoder or source reconstruction module exists in the CCR transforms. Do not integrate this candidate into CCR.
 
 ## Hypothesis
 
@@ -26,6 +26,14 @@ Use the TypeScript compiler API parser and printer from the repository's existin
 
 The selected pair is for evaluation only. No AST transform or parser dependency is wired into CCR.
 
+Run the characterization and regenerate its checked-in report with:
+
+```bash
+npm run ast:characterize
+```
+
+The report is `docs/benchmarks/ast_roundtrip_characterization.json`. On the current 12-fixture corpus, TypeScript 6.0.3 produced the expected clean/diagnostic status for all fixtures. Three fixtures printed to exactly their source strings (exact code-unit equality); nine changed. Three fixtures produced parser diagnostics, including the two explicitly out-of-scope fixtures. This is parser/printer evidence only, not a token-savings result: printer changes cannot be used as transformed output under the exact reconstruction contract.
+
 ### Stage 3: lossless reconstruction contract
 
 The source passed to an AST experiment is the original UTF-8 text decoded as a JavaScript string. A successful reconstruction must return that exact string, with no Unicode normalization or newline conversion. This includes the BOM when present, line endings, indentation, all whitespace, comments, directives, quote and escape spelling, and the final newline state. Equality is exact string equality; token equivalence, AST equivalence, successful compilation, or printer output that merely looks the same does not satisfy reconstruction.
@@ -36,10 +44,22 @@ Fallback is mandatory and preserves the original content unchanged for parser di
 
 Compilation is a separate validation signal: valid supported fixtures should retain their compilation behavior after reconstruction, while fixtures with intentional parser diagnostics must take fallback. Compilation success cannot replace exact source equality. Packet metadata, decoder instructions, and any shared dictionary are included in the compression accounting; positive savings must be measured on the complete request.
 
-The next characterization step is to run the pinned parser/printer over every fixture, record parse diagnostics and exact-source round-trip results, and identify which fixtures need source/trivia preservation beyond the TypeScript printer. This is an evaluation artifact; it does not add an AST transform to CCR.
+The characterization report records parse diagnostics and exact-source round-trip results, including the first differing offset and nearby source/printer text. Six of the nine clean, in-scope fixtures need source/trivia preservation beyond the TypeScript printer.
+
+### Stage 4: first lossless packet experiment
+
+Run the offline experiment with:
+
+```bash
+npm run ast:token-experiment
+```
+
+The report is `docs/benchmarks/ast_token_reduction.json`. The candidate packet contains the TypeScript printer output, a fixed decoder instruction, filename/format metadata, and LCS-derived UTF-16 edit tuples that restore the exact original source. Parser-diagnostic and out-of-scope fixtures pass through unchanged. All 12 fixtures reconstructed exactly; all 9 encoded fixtures had matching transpilation diagnostics and output.
+
+The candidate failed the savings gate: **0 of 9 encoded fixtures saved tokens**. Across all fixtures, the project's whitespace-delimited estimate counted 231 tokens in source and 442 in candidate packets (-211 estimated tokens saved, or -91.34%). The three fallback fixtures were neutral. This counter is a deterministic project heuristic, not a model/provider tokenizer; these numbers are not API-token measurements. Reject this packet and do not integrate it into CCR. A future AST candidate needs a distinct, testable savings hypothesis (for example, larger representative code or amortized shared decoder overhead) and must repeat complete-packet accounting with an appropriate tokenizer before implementation.
 
 ### Later evaluation stages
 
-After characterization, evaluate each fixture for source token estimate, complete serialized packet including schema and reference metadata, reconstructed source equality, TypeScript compilation result where applicable, parser/printer runtime, and fallback behavior. Do not use abstract AST node count as a compression result. Require exact reconstruction, unchanged fallback for unsupported/malformed input, `baselineFreeze` parity, and positive net savings after packet overhead. Keep this experiment separate from the approved freeze benchmark and opt-in if implementation follows.
+Any new candidate must be evaluated per fixture for source token count, complete serialized packet including schema and reference metadata, reconstructed source equality, TypeScript compilation result where applicable, parser/printer runtime, and fallback behavior. Do not use abstract AST node count as a compression result. Require exact reconstruction, unchanged fallback for unsupported/malformed input, `baselineFreeze` parity, and positive net savings after packet overhead. Keep evaluation separate from the approved freeze benchmark and opt-in if implementation follows.
 
-Entity Dictionary remains opt-in and is queued after AST evaluation. Its post-AST work will test whether decoder and dictionary overhead can be amortized across repeated messages. AST evaluation still requires its own gated, task-specific provider check after lossless reconstruction and fallback behavior pass locally. Live validation must not change the deterministic freeze gate.
+Entity Dictionary remains opt-in; its next experiment will test whether decoder and dictionary overhead can be amortized across repeated messages. Any future AST candidate still requires its own gated, task-specific provider check after lossless reconstruction and fallback behavior pass locally. Live validation must not change the deterministic freeze gate.

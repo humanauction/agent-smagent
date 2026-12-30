@@ -8,7 +8,8 @@
         "build": "tsc",
         "proxy": "node --loader ts-node/esm ha_proxy/server.ts",
         "mcp": "node --loader ts-node/esm ha_mcp/server.ts",
-        "cli": "node --loader ts-node/esm ha_cli/main.ts"
+        "cli": "node --loader ts-node/esm ha_cli/main.ts",
+        "ast:characterize": "tsx scripts/astRoundTripCharacterization.ts"
     },
     "repository": {
         "type": "git",

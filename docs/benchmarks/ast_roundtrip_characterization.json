@@ -1,0 +1,297 @@
+{
+  "experiment": "ast-round-trip-characterization-v1",
+  "scope": "offline TypeScript/JavaScript parser and printer characterization; no CCR integration or token-savings claim",
+  "typescriptVersion": "6.0.3",
+  "parser": "createSourceFile with ScriptTarget.Latest",
+  "printer": "createPrinter with LF output",
+  "sourceEquality": "exact JavaScript string equality",
+  "summary": {
+    "fixtureCount": 12,
+    "parserDiagnosticFixtureCount": 3,
+    "expectedParseMismatchCount": 0,
+    "exactPrinterRoundTripCount": 3,
+    "changedPrinterOutputCount": 9,
+    "outOfScopeFallbackCount": 2
+  },
+  "fixtures": [
+    {
+      "id": "ordinary-function",
+      "category": "ordinary",
+      "fileName": "ordinary-function.ts",
+      "expectedParse": "clean",
+      "actualParse": "clean",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 159,
+      "printedLengthCodeUnits": 175,
+      "exactSourceMatch": false,
+      "firstDifference": {
+        "offset": 93,
+        "sourceContext": "r {\n    if (value < min) return min;\n    if (value > max) return",
+        "printedContext": "r {\n    if (value < min)\n        return min;\n    if (value > max"
+      },
+      "disposition": "printer-changed-source",
+      "diagnostics": []
+    },
+    {
+      "id": "ordinary-javascript-module",
+      "category": "ordinary",
+      "fileName": "ordinary-javascript-module.js",
+      "expectedParse": "clean",
+      "actualParse": "clean",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 139,
+      "printedLengthCodeUnits": 139,
+      "exactSourceMatch": true,
+      "firstDifference": null,
+      "disposition": "exact-printer-round-trip",
+      "diagnostics": []
+    },
+    {
+      "id": "imports-exports",
+      "category": "modules",
+      "fileName": "imports-exports.ts",
+      "expectedParse": "clean",
+      "actualParse": "clean",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 197,
+      "printedLengthCodeUnits": 196,
+      "exactSourceMatch": false,
+      "firstDifference": {
+        "offset": 99,
+        "sourceContext": "ze } from \"./names.js\";\n\nexport { normalize };\nexport const desc",
+        "printedContext": "ze } from \"./names.js\";\nexport { normalize };\nexport const descr"
+      },
+      "disposition": "printer-changed-source",
+      "diagnostics": []
+    },
+    {
+      "id": "interfaces-generics",
+      "category": "types",
+      "fileName": "interfaces-generics.ts",
+      "expectedParse": "clean",
+      "actualParse": "clean",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 182,
+      "printedLengthCodeUnits": 186,
+      "exactSourceMatch": false,
+      "firstDifference": {
+        "offset": 73,
+        "sourceContext": "];\n    next?: string;\n}\n\nexport function first<T extends { id: s",
+        "printedContext": "];\n    next?: string;\n}\nexport function first<T extends {\n    id"
+      },
+      "disposition": "printer-changed-source",
+      "diagnostics": []
+    },
+    {
+      "id": "decorators",
+      "category": "decorators",
+      "fileName": "decorators.ts",
+      "expectedParse": "clean",
+      "actualParse": "clean",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 205,
+      "printedLengthCodeUnits": 204,
+      "exactSourceMatch": false,
+      "firstDifference": {
+        "offset": 133,
+        "sourceContext": ");\n    return target;\n}\n\n@sealed\nexport class Service {\n    run(",
+        "printedContext": ");\n    return target;\n}\n@sealed\nexport class Service {\n    run()"
+      },
+      "disposition": "printer-changed-source",
+      "diagnostics": []
+    },
+    {
+      "id": "comments-and-directives",
+      "category": "comments-and-directives",
+      "fileName": "comments-and-directives.ts",
+      "expectedParse": "clean",
+      "actualParse": "clean",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 141,
+      "printedLengthCodeUnits": 141,
+      "exactSourceMatch": true,
+      "firstDifference": null,
+      "disposition": "exact-printer-round-trip",
+      "diagnostics": []
+    },
+    {
+      "id": "bom-crlf-trailing-space",
+      "category": "source-formatting",
+      "fileName": "bom-crlf-trailing-space.ts",
+      "expectedParse": "clean",
+      "actualParse": "clean",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 72,
+      "printedLengthCodeUnits": 69,
+      "exactSourceMatch": false,
+      "firstDifference": {
+        "offset": 0,
+        "sourceContext": "﻿// retain BOM, CRLF, and trailing space",
+        "printedContext": "// retain BOM, CRLF, and trailing spaces"
+      },
+      "disposition": "printer-changed-source",
+      "diagnostics": []
+    },
+    {
+      "id": "unicode-normalization-preserved",
+      "category": "source-formatting",
+      "fileName": "unicode-normalization-preserved.ts",
+      "expectedParse": "clean",
+      "actualParse": "clean",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 67,
+      "printedLengthCodeUnits": 67,
+      "exactSourceMatch": true,
+      "firstDifference": null,
+      "disposition": "exact-printer-round-trip",
+      "diagnostics": []
+    },
+    {
+      "id": "code-like-strings",
+      "category": "code-like-strings",
+      "fileName": "code-like-strings.ts",
+      "expectedParse": "clean",
+      "actualParse": "clean",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 216,
+      "printedLengthCodeUnits": 217,
+      "exactSourceMatch": false,
+      "firstDifference": {
+        "offset": 32,
+        "sourceContext": "onst sample = String.raw`function fake() { return \"not syntax\"; ",
+        "printedContext": "onst sample = String.raw `function fake() { return \"not syntax\";"
+      },
+      "disposition": "printer-changed-source",
+      "diagnostics": []
+    },
+    {
+      "id": "malformed-source",
+      "category": "malformed",
+      "fileName": "malformed.ts",
+      "expectedParse": "diagnostics",
+      "actualParse": "diagnostics",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 59,
+      "printedLengthCodeUnits": 58,
+      "exactSourceMatch": false,
+      "firstDifference": {
+        "offset": 36,
+        "sourceContext": "ion broken(value: number {\n    return value;\n}\n",
+        "printedContext": "ion broken(value: number, { return: value });\n"
+      },
+      "disposition": "parser-diagnostic-fallback",
+      "diagnostics": [
+        {
+          "code": 1005,
+          "category": "Error",
+          "message": "',' expected.",
+          "start": 37,
+          "length": 1,
+          "line": 1,
+          "column": 38
+        },
+        {
+          "code": 1005,
+          "category": "Error",
+          "message": "':' expected.",
+          "start": 50,
+          "length": 5,
+          "line": 2,
+          "column": 12
+        },
+        {
+          "code": 1005,
+          "category": "Error",
+          "message": "',' expected.",
+          "start": 55,
+          "length": 1,
+          "line": 2,
+          "column": 17
+        },
+        {
+          "code": 1005,
+          "category": "Error",
+          "message": "')' expected.",
+          "start": 59,
+          "length": 0,
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "id": "unsupported-jsx-mode",
+      "category": "unsupported",
+      "fileName": "unsupported.ts",
+      "expectedParse": "diagnostics",
+      "actualParse": "diagnostics",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 81,
+      "printedLengthCodeUnits": 87,
+      "exactSourceMatch": false,
+      "firstDifference": {
+        "offset": 30,
+        "sourceContext": " const view = <section>{\"not enabled in the selected .ts mode\"}<",
+        "printedContext": " const view = <section>{ \"not enabled in the selected .ts mode\":"
+      },
+      "disposition": "out-of-scope-fallback",
+      "diagnostics": [
+        {
+          "code": 1005,
+          "category": "Error",
+          "message": "':' expected.",
+          "start": 68,
+          "length": 1,
+          "line": 1,
+          "column": 69
+        },
+        {
+          "code": 1161,
+          "category": "Error",
+          "message": "Unterminated regular expression literal.",
+          "start": 70,
+          "length": 9,
+          "line": 1,
+          "column": 71
+        }
+      ]
+    },
+    {
+      "id": "unsupported-pipeline-operator",
+      "category": "unsupported",
+      "fileName": "unsupported-pipeline.ts",
+      "expectedParse": "diagnostics",
+      "actualParse": "diagnostics",
+      "expectedParseMatchesActual": true,
+      "sourceLengthCodeUnits": 47,
+      "printedLengthCodeUnits": 51,
+      "exactSourceMatch": false,
+      "firstDifference": {
+        "offset": 22,
+        "sourceContext": "const result = input |> normalize |> validate;\n",
+        "printedContext": "const result = input |  > normalize |  > validate;\n"
+      },
+      "disposition": "out-of-scope-fallback",
+      "diagnostics": [
+        {
+          "code": 1109,
+          "category": "Error",
+          "message": "Expression expected.",
+          "start": 22,
+          "length": 1,
+          "line": 1,
+          "column": 23
+        },
+        {
+          "code": 1109,
+          "category": "Error",
+          "message": "Expression expected.",
+          "start": 35,
+          "length": 1,
+          "line": 1,
+          "column": 36
+        }
+      ]
+    }
+  ]
+}
