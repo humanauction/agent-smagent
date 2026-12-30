@@ -11,7 +11,8 @@
         "cli": "node --loader ts-node/esm ha_cli/main.ts",
         "ast:characterize": "tsx scripts/astRoundTripCharacterization.ts",
         "ast:token-experiment": "tsx scripts/astTokenReductionExperiment.ts",
-        "code:slice-experiment": "tsx scripts/codeSlicingExperiment.ts"
+        "code:slice-experiment": "tsx scripts/codeSlicingExperiment.ts",
+        "code:slice-followup": "tsx scripts/codeSlicingFollowup.ts"
     },
     "repository": {
         "type": "git",
@@ -30,6 +31,7 @@
         "@types/jest": "^30.0.0",
         "@types/mocha": "^10.0.10",
         "@types/node": "^26.6.5",
+        "js-tiktoken": "^1.0.21",
         "ts-node": "^10.9.2",
         "tsx": "^4.23.1",
         "typescript": "6.0.3",

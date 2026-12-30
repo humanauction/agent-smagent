@@ -28,11 +28,12 @@ npx vitest --run tests/cache/sessionStore.test.ts
 npm run ast:characterize
 npm run ast:token-experiment
 npm run code:slice-experiment
+npm run code:slice-followup
 task frzbench:current
 task frzdlta
 ```
 
-For AST evaluation, `npm run ast:characterize` regenerates `docs/benchmarks/ast_roundtrip_characterization.json`. `npm run ast:token-experiment` regenerates `docs/benchmarks/ast_token_reduction.json`; it uses the project's whitespace-delimited estimate, not a provider tokenizer, and does not integrate a transform into CCR. `npm run code:slice-experiment` regenerates `docs/benchmarks/code_slicing_experiment.json`; it uses oracle-labeled targets and is not evidence of natural-language target selection or provider token savings. For a transform or benchmark change, consult the task definitions and [baseline sequence](docs/tech_debt/baseline/baseline_sequence.md) and run the relevant freeze checks. Some Taskfile shortcuts use `arch -arm64`, which may need adjustment for the host.
+For AST evaluation, `npm run ast:characterize` regenerates `docs/benchmarks/ast_roundtrip_characterization.json`. `npm run ast:token-experiment` regenerates `docs/benchmarks/ast_token_reduction.json`; it uses the project's whitespace-delimited estimate, not a provider tokenizer, and does not integrate a transform into CCR. `npm run code:slice-experiment` regenerates `docs/benchmarks/code_slicing_experiment.json`; it uses oracle-labeled targets and is not evidence of natural-language target selection. `npm run code:slice-followup` regenerates `docs/benchmarks/code_slicing_followup.json`; it uses local `o200k_base` tokenization on seven authored scenarios, excludes API framing, and is not a production accuracy or CCR-integration result. For a transform or benchmark change, consult the task definitions and [baseline sequence](docs/tech_debt/baseline/baseline_sequence.md) and run the relevant freeze checks. Some Taskfile shortcuts use `arch -arm64`, which may need adjustment for the host.
 
 ## Handover requirements
 

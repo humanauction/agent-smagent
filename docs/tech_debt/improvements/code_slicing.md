@@ -1,6 +1,6 @@
 # Code Slicing
 
-Status: an oracle-labeled, single-file TypeScript experiment shows promising estimated savings. This is not integrated into CCR; natural-language target selection and multi-file slicing remain unvalidated.
+Status: the oracle-labeled pilot and a seven-scenario natural-language/multi-file follow-up are complete. The follow-up is a promising controlled result, not production validation; slicing is not integrated into CCR.
 
 ## Hypothesis
 
@@ -26,14 +26,39 @@ The target list is in `tests/transform/codeSlicingTargets.ts`; the runner uses t
 
 All four targets were positive under the repository's whitespace-delimited token estimate. Expected declarations were included, no same-file local dependencies were missing, and both baseline and sliced target files had zero TypeScript diagnostics.
 
+## Natural-language and multi-file follow-up
+
+Run the local evaluation with:
+
+```bash
+npm run code:slice-followup
+```
+
+The runner and seven labeled scenarios are in `scripts/codeSlicingFollowup.ts` and `tests/transform/codeSlicingFollowupFixtures.ts`. It uses TypeScript's checker to close dependencies across fixture files, a lexical task-to-function retrieval baseline, and local `js-tiktoken` `o200k_base` counts of complete task/context JSON. No source is sent to an API; API message framing is excluded. The generated evidence is `docs/benchmarks/code_slicing_followup.json`.
+
+| Measure | Result |
+| --- | ---: |
+| Scenarios | 7 |
+| Natural-language target selection | 5/5 expected targets; precision 100%, recall 100% |
+| Abstention controls | 2/2 (ambiguous request and no-match request) |
+| Dependency slices | 3 |
+| Unchanged fallbacks | 4 (two controls, reflection, module-load side effect) |
+| Required declaration/symbol/fact misses | 0 |
+| Baseline/candidate compile failures | 0 / 0 |
+| Complete task/context tokens, baseline → candidate | 3,479 → 2,983 |
+| Net tokens saved | 496 (14.26% over all seven scenarios) |
+
+All 496 tokens were saved across the three eligible slices; the four conservative fallbacks were byte-for-byte unchanged. The selector is a lexical retrieval baseline, the corpus is small and purpose-built, and the reported 100% retrieval result is not a general accuracy claim. Dynamic accesses through included `const` object literals are allowed because the complete lookup declaration is retained; reflection and accesses without a closed included lookup fall back unchanged. Unselected runtime imports and module top-level executable statements also force fallback.
+
 ## Limits and safety requirements
 
-- The experiment supplies the target symbol directly (oracle selection); it does not measure mapping a natural-language request to the right symbol.
-- It selects top-level declarations from one file. Imports are retained, but imported module source is not part of the measured context.
-- It does not cover method-level slicing, cross-file dependency closure, dynamic property access, reflection, module side effects, or semantic behavior after declarations are omitted.
+- The initial pilot supplies the target symbol directly (oracle selection); only the follow-up measures mapping natural-language requests to functions.
+- The initial pilot selects top-level declarations from one file. The follow-up resolves dependencies across controlled fixture files, but neither result validates production-scale modules.
+- The initial experiment does not cover method-level slicing or cross-file dependency closure. The follow-up tests cross-file closure only on controlled fixtures; it does not validate production-scale modules, class methods, or semantic answer quality after declarations are omitted.
 - `tokenCount` is a deterministic whitespace heuristic, not a provider tokenizer. The results are a promising screening signal, not measured API-token savings.
-- Do not integrate or enable slicing by default based on this pilot. A production path needs conservative fallback on unresolved/ambiguous targets and must demonstrate dependency coverage, task correctness, and end-to-end savings.
+- The follow-up's `o200k_base` counts are local tokenizer measurements, but exclude API message framing and do not establish hosted-provider cost or answer quality.
+- Do not integrate or enable slicing by default based on these pilots. A production path needs a larger blind retrieval corpus, conservative fallback on unresolved/ambiguous targets, representative dependency coverage, task-correctness evaluation, and end-to-end savings.
 
 ## Next evaluation
 
-Expand the labeled corpus with natural-language task descriptions, multi-file dependencies, dynamic/reflection cases, and negative controls. Measure target-selection precision/recall, full-request tokens using an appropriate tokenizer, compile/test results, and task-required symbol/fact retention. Keep the existing source unchanged as fallback whenever target resolution or dependency closure is uncertain.
+The controlled follow-up meets its fixture-level retention, compile, and fallback gates, but its small, authored corpus is insufficient to promote the approach. Next, run a blind retrieval/retention evaluation over a broader set of real repository tasks and source modules, including class methods and cross-file dependencies. Keep source unchanged whenever retrieval is ambiguous or dependency closure/safety is uncertain; do not integrate into CCR until the broader evaluation demonstrates reliable task selection, task correctness, and net savings.

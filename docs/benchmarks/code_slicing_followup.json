@@ -1,0 +1,725 @@
+{
+  "experiment": "natural-language-multifile-code-slicing-v1",
+  "scope": "offline TypeScript fixtures; no source sent to an API and no CCR integration",
+  "targetSelector": {
+    "method": "local lexical query-term coverage over top-level function names, comments, and source",
+    "minimumQueryCoverage": 0.25,
+    "minimumBestVersusRunnerUpMargin": 0.08,
+    "note": "A retrieval baseline, not a semantic understanding claim."
+  },
+  "dependencyClosure": "TypeScript checker resolves referenced declarations and imported aliases across fixture files; dynamic access outside included const object literals, reflection, unresolved dependencies, unselected runtime imports, and top-level executable statements force unchanged fallback.",
+  "tokenCounter": {
+    "tokenizer": "OpenAI o200k_base",
+    "package": "js-tiktoken@1.0.21",
+    "scope": "complete JSON task/context content; excludes API message framing",
+    "localOnly": true
+  },
+  "limitations": [
+    "The corpus is small and purpose-built; lexical overlap with comments may overstate performance on unseen requests.",
+    "Function-level selection does not cover class methods or runtime semantic answer quality."
+  ],
+  "summary": {
+    "scenarioCount": 7,
+    "positiveTargetCount": 5,
+    "truePositiveCount": 5,
+    "falsePositiveCount": 0,
+    "falseNegativeCount": 0,
+    "targetSelectionPrecision": 1,
+    "targetSelectionRecall": 1,
+    "expectedAbstentionCount": 2,
+    "correctAbstentionCount": 2,
+    "unchangedFallbackCount": 4,
+    "fallbackIntegrityFailureCount": 0,
+    "fallbackPolicyFailureCount": 0,
+    "totalBaselineO200kTokens": 3479,
+    "totalCandidateO200kTokens": 2983,
+    "o200kTokensSaved": 496,
+    "reductionPercent": 14.26,
+    "expectedDeclarationMissCount": 0,
+    "requiredSymbolMissCount": 0,
+    "requiredFactMissCount": 0,
+    "baselineCompileFailureCount": 0,
+    "candidateCompileFailureCount": 0
+  },
+  "scenarios": [
+    {
+      "id": "checkout-total",
+      "control": "positive",
+      "task": "Calculate the checkout total by summing quantity-weighted lines, applying regional sales tax, then converting to the requested currency.",
+      "expectedTargets": [
+        "buildCheckoutTotal"
+      ],
+      "selection": {
+        "selectedSymbol": "buildCheckoutTotal",
+        "reason": "selected",
+        "bestScore": 1,
+        "scoreMargin": 0.7143,
+        "rankedCandidates": [
+          {
+            "symbol": "buildCheckoutTotal",
+            "fileName": "tests/_code_slicing_eval/checkout-total/checkout/checkout.ts",
+            "score": 1,
+            "matchedTerms": [
+              "applying",
+              "calculate",
+              "checkout",
+              "converting",
+              "currency",
+              "lines",
+              "quantity",
+              "regional",
+              "requested",
+              "sales",
+              "summing",
+              "tax",
+              "total",
+              "weighted"
+            ]
+          },
+          {
+            "symbol": "sumCart",
+            "fileName": "tests/_code_slicing_eval/checkout-total/checkout/money.ts",
+            "score": 0.2857,
+            "matchedTerms": [
+              "lines",
+              "quantity",
+              "total",
+              "weighted"
+            ]
+          },
+          {
+            "symbol": "applyRegionalTax",
+            "fileName": "tests/_code_slicing_eval/checkout-total/checkout/money.ts",
+            "score": 0.2143,
+            "matchedTerms": [
+              "regional",
+              "sales",
+              "tax"
+            ]
+          },
+          {
+            "symbol": "convertCurrency",
+            "fileName": "tests/_code_slicing_eval/checkout-total/checkout/currency.ts",
+            "score": 0.1429,
+            "matchedTerms": [
+              "currency",
+              "requested"
+            ]
+          },
+          {
+            "symbol": "regionalTaxRate",
+            "fileName": "tests/_code_slicing_eval/checkout-total/checkout/money.ts",
+            "score": 0.1429,
+            "matchedTerms": [
+              "regional",
+              "tax"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "dependency-slice",
+      "fallbackReason": null,
+      "fullSourceFileCount": 3,
+      "slicedSourceFileCount": 3,
+      "selectedDeclarations": [
+        "CartLine",
+        "CurrencyCode",
+        "EUR_TO_USD_RATE",
+        "Money",
+        "REGIONAL_TAX_RATES",
+        "applyRegionalTax",
+        "buildCheckoutTotal",
+        "convertCurrency",
+        "import:\"./currency.js\"",
+        "import:\"./money.js\"",
+        "regionalTaxRate",
+        "sumCart"
+      ],
+      "expectedDeclarations": [
+        "buildCheckoutTotal",
+        "CartLine",
+        "Money",
+        "sumCart",
+        "REGIONAL_TAX_RATES",
+        "regionalTaxRate",
+        "applyRegionalTax",
+        "CurrencyCode",
+        "EUR_TO_USD_RATE",
+        "convertCurrency"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "buildCheckoutTotal",
+        "sumCart",
+        "applyRegionalTax",
+        "convertCurrency",
+        "CartLine",
+        "CurrencyCode"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "const subtotal = sumCart(lines);",
+        "const taxedTotal = applyRegionalTax(subtotal, region);",
+        "return convertCurrency(taxedTotal, currency);"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": false,
+      "baselinePromptBytes": 2838,
+      "candidatePromptBytes": 2188,
+      "baselineO200kTokens": 724,
+      "candidateO200kTokens": 551,
+      "o200kTokensSaved": 173,
+      "reductionPercent": 23.9,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "audit-read-access",
+      "control": "positive",
+      "task": "Check whether a user's role alias is normalized before verifying permission to read audit reports.",
+      "expectedTargets": [
+        "canReadAuditReport"
+      ],
+      "selection": {
+        "selectedSymbol": "canReadAuditReport",
+        "reason": "selected",
+        "bestScore": 0.6364,
+        "scoreMargin": 0.0909,
+        "rankedCandidates": [
+          {
+            "symbol": "canReadAuditReport",
+            "fileName": "tests/_code_slicing_eval/audit-read-access/access/audit.ts",
+            "score": 0.6364,
+            "matchedTerms": [
+              "audit",
+              "check",
+              "normalized",
+              "permission",
+              "read",
+              "reports",
+              "role"
+            ]
+          },
+          {
+            "symbol": "canExportAuditReport",
+            "fileName": "tests/_code_slicing_eval/audit-read-access/access/audit.ts",
+            "score": 0.5455,
+            "matchedTerms": [
+              "audit",
+              "check",
+              "normalized",
+              "permission",
+              "reports",
+              "role"
+            ]
+          },
+          {
+            "symbol": "canEditDashboard",
+            "fileName": "tests/_code_slicing_eval/audit-read-access/access/audit.ts",
+            "score": 0.2727,
+            "matchedTerms": [
+              "check",
+              "normalized",
+              "role"
+            ]
+          },
+          {
+            "symbol": "normalizeRole",
+            "fileName": "tests/_code_slicing_eval/audit-read-access/access/policy.ts",
+            "score": 0.2727,
+            "matchedTerms": [
+              "before",
+              "normalized",
+              "role"
+            ]
+          },
+          {
+            "symbol": "permissionsForRole",
+            "fileName": "tests/_code_slicing_eval/audit-read-access/access/policy.ts",
+            "score": 0.2727,
+            "matchedTerms": [
+              "normalized",
+              "permission",
+              "role"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "dependency-slice",
+      "fallbackReason": null,
+      "fullSourceFileCount": 2,
+      "slicedSourceFileCount": 2,
+      "selectedDeclarations": [
+        "Permission",
+        "ROLE_ALIASES",
+        "ROLE_PERMISSIONS",
+        "Role",
+        "canReadAuditReport",
+        "import:\"./policy.js\"",
+        "normalizeRole",
+        "permissionsForRole"
+      ],
+      "expectedDeclarations": [
+        "canReadAuditReport",
+        "normalizeRole",
+        "ROLE_ALIASES",
+        "Role",
+        "permissionsForRole",
+        "ROLE_PERMISSIONS",
+        "Permission"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "canReadAuditReport",
+        "normalizeRole",
+        "permissionsForRole",
+        "ROLE_ALIASES",
+        "ROLE_PERMISSIONS",
+        "Permission"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "permissionsForRole(normalizedRole).includes(\"audit:read\")",
+        "viewer: \"reader\"",
+        "reader: [\"audit:read\"]"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": false,
+      "baselinePromptBytes": 2312,
+      "candidatePromptBytes": 1632,
+      "baselineO200kTokens": 565,
+      "candidateO200kTokens": 405,
+      "o200kTokensSaved": 160,
+      "reductionPercent": 28.32,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "dashboard-edit-access",
+      "control": "positive",
+      "task": "Determine whether an editor role is allowed to change dashboard settings.",
+      "expectedTargets": [
+        "canEditDashboard"
+      ],
+      "selection": {
+        "selectedSymbol": "canEditDashboard",
+        "reason": "selected",
+        "bestScore": 0.4286,
+        "scoreMargin": 0.1429,
+        "rankedCandidates": [
+          {
+            "symbol": "canEditDashboard",
+            "fileName": "tests/_code_slicing_eval/dashboard-edit-access/access/audit.ts",
+            "score": 0.4286,
+            "matchedTerms": [
+              "dashboard",
+              "role",
+              "settings"
+            ]
+          },
+          {
+            "symbol": "formatRoleLabel",
+            "fileName": "tests/_code_slicing_eval/dashboard-edit-access/access/policy.ts",
+            "score": 0.2857,
+            "matchedTerms": [
+              "role",
+              "settings"
+            ]
+          },
+          {
+            "symbol": "canExportAuditReport",
+            "fileName": "tests/_code_slicing_eval/dashboard-edit-access/access/audit.ts",
+            "score": 0.1429,
+            "matchedTerms": [
+              "role"
+            ]
+          },
+          {
+            "symbol": "canReadAuditReport",
+            "fileName": "tests/_code_slicing_eval/dashboard-edit-access/access/audit.ts",
+            "score": 0.1429,
+            "matchedTerms": [
+              "role"
+            ]
+          },
+          {
+            "symbol": "normalizeRole",
+            "fileName": "tests/_code_slicing_eval/dashboard-edit-access/access/policy.ts",
+            "score": 0.1429,
+            "matchedTerms": [
+              "role"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "dependency-slice",
+      "fallbackReason": null,
+      "fullSourceFileCount": 2,
+      "slicedSourceFileCount": 2,
+      "selectedDeclarations": [
+        "Permission",
+        "ROLE_ALIASES",
+        "ROLE_PERMISSIONS",
+        "Role",
+        "canEditDashboard",
+        "import:\"./policy.js\"",
+        "normalizeRole",
+        "permissionsForRole"
+      ],
+      "expectedDeclarations": [
+        "canEditDashboard",
+        "normalizeRole",
+        "ROLE_ALIASES",
+        "Role",
+        "permissionsForRole",
+        "ROLE_PERMISSIONS",
+        "Permission"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "canEditDashboard",
+        "normalizeRole",
+        "permissionsForRole",
+        "ROLE_PERMISSIONS"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "permissionsForRole(normalizedRole).includes(\"dashboard:edit\")",
+        "editor: [\"dashboard:edit\"]"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": false,
+      "baselinePromptBytes": 2287,
+      "candidatePromptBytes": 1599,
+      "baselineO200kTokens": 561,
+      "candidateO200kTokens": 398,
+      "o200kTokensSaved": 163,
+      "reductionPercent": 29.06,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "ambiguous-audit-access",
+      "control": "ambiguous",
+      "task": "Check whether a role has access to an audit report.",
+      "expectedTargets": [],
+      "selection": {
+        "selectedSymbol": null,
+        "reason": "ambiguous",
+        "bestScore": 0.8,
+        "scoreMargin": 0,
+        "rankedCandidates": [
+          {
+            "symbol": "canExportAuditReport",
+            "fileName": "tests/_code_slicing_eval/ambiguous-audit-access/access/audit.ts",
+            "score": 0.8,
+            "matchedTerms": [
+              "audit",
+              "check",
+              "report",
+              "role"
+            ]
+          },
+          {
+            "symbol": "canReadAuditReport",
+            "fileName": "tests/_code_slicing_eval/ambiguous-audit-access/access/audit.ts",
+            "score": 0.8,
+            "matchedTerms": [
+              "audit",
+              "check",
+              "report",
+              "role"
+            ]
+          },
+          {
+            "symbol": "canEditDashboard",
+            "fileName": "tests/_code_slicing_eval/ambiguous-audit-access/access/audit.ts",
+            "score": 0.4,
+            "matchedTerms": [
+              "check",
+              "role"
+            ]
+          },
+          {
+            "symbol": "formatRoleLabel",
+            "fileName": "tests/_code_slicing_eval/ambiguous-audit-access/access/policy.ts",
+            "score": 0.4,
+            "matchedTerms": [
+              "access",
+              "role"
+            ]
+          },
+          {
+            "symbol": "normalizeRole",
+            "fileName": "tests/_code_slicing_eval/ambiguous-audit-access/access/policy.ts",
+            "score": 0.2,
+            "matchedTerms": [
+              "role"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "selection-ambiguous",
+      "fullSourceFileCount": 2,
+      "slicedSourceFileCount": 2,
+      "selectedDeclarations": [
+        "Permission",
+        "ROLE_ALIASES",
+        "ROLE_PERMISSIONS",
+        "Role",
+        "canEditDashboard",
+        "canExportAuditReport",
+        "canReadAuditReport",
+        "formatRoleLabel",
+        "import:\"./policy.js\"",
+        "normalizeRole",
+        "permissionsForRole"
+      ],
+      "expectedDeclarations": [],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 2265,
+      "candidatePromptBytes": 2265,
+      "baselineO200kTokens": 560,
+      "candidateO200kTokens": 560,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "unrelated-ui-task",
+      "control": "no-match",
+      "task": "Render profile avatars with a dark color scheme and a circular crop.",
+      "expectedTargets": [],
+      "selection": {
+        "selectedSymbol": null,
+        "reason": "below-threshold",
+        "bestScore": 0,
+        "scoreMargin": 0,
+        "rankedCandidates": [
+          {
+            "symbol": "buildCheckoutTotal",
+            "fileName": "tests/_code_slicing_eval/unrelated-ui-task/checkout/checkout.ts",
+            "score": 0,
+            "matchedTerms": []
+          },
+          {
+            "symbol": "estimateDeliveryDays",
+            "fileName": "tests/_code_slicing_eval/unrelated-ui-task/checkout/checkout.ts",
+            "score": 0,
+            "matchedTerms": []
+          },
+          {
+            "symbol": "formatCheckoutMessage",
+            "fileName": "tests/_code_slicing_eval/unrelated-ui-task/checkout/checkout.ts",
+            "score": 0,
+            "matchedTerms": []
+          },
+          {
+            "symbol": "convertCurrency",
+            "fileName": "tests/_code_slicing_eval/unrelated-ui-task/checkout/currency.ts",
+            "score": 0,
+            "matchedTerms": []
+          },
+          {
+            "symbol": "currencySymbol",
+            "fileName": "tests/_code_slicing_eval/unrelated-ui-task/checkout/currency.ts",
+            "score": 0,
+            "matchedTerms": []
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "selection-below-threshold",
+      "fullSourceFileCount": 3,
+      "slicedSourceFileCount": 3,
+      "selectedDeclarations": [
+        "CartLine",
+        "CurrencyCode",
+        "EUR_TO_USD_RATE",
+        "Money",
+        "REGIONAL_TAX_RATES",
+        "applyRegionalTax",
+        "buildCheckoutTotal",
+        "convertCurrency",
+        "currencySymbol",
+        "estimateDeliveryDays",
+        "formatCheckoutMessage",
+        "formatMoney",
+        "import:\"./currency.js\"",
+        "import:\"./money.js\"",
+        "regionalTaxRate",
+        "sumCart"
+      ],
+      "expectedDeclarations": [],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 2770,
+      "candidatePromptBytes": 2770,
+      "baselineO200kTokens": 713,
+      "candidateO200kTokens": 713,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "runtime-plugin-dispatch",
+      "control": "dynamic-access",
+      "task": "Call the plugin whose name arrives as a runtime string from the incoming request.",
+      "expectedTargets": [
+        "dispatchByRuntimeName"
+      ],
+      "selection": {
+        "selectedSymbol": "dispatchByRuntimeName",
+        "reason": "selected",
+        "bestScore": 0.375,
+        "scoreMargin": 0.25,
+        "rankedCandidates": [
+          {
+            "symbol": "dispatchByRuntimeName",
+            "fileName": "tests/_code_slicing_eval/runtime-plugin-dispatch/runtime/plugin.ts",
+            "score": 0.375,
+            "matchedTerms": [
+              "name",
+              "plugin",
+              "runtime"
+            ]
+          },
+          {
+            "symbol": "formatPluginVersion",
+            "fileName": "tests/_code_slicing_eval/runtime-plugin-dispatch/runtime/plugin.ts",
+            "score": 0.125,
+            "matchedTerms": [
+              "plugin"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "dynamic-access",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "PLUGIN_HANDLERS",
+        "PluginHandler",
+        "PluginResult",
+        "dispatchByRuntimeName",
+        "formatPluginVersion"
+      ],
+      "expectedDeclarations": [
+        "dispatchByRuntimeName",
+        "PluginResult",
+        "PluginHandler",
+        "PLUGIN_HANDLERS"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "dispatchByRuntimeName",
+        "PLUGIN_HANDLERS",
+        "PluginHandler"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "const handler = Reflect.get(PLUGIN_HANDLERS, name) as",
+        "return handler ? handler() : \"not-found\";"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 862,
+      "candidatePromptBytes": 862,
+      "baselineO200kTokens": 209,
+      "candidateO200kTokens": 209,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "startup-side-effect",
+      "control": "top-level-side-effect",
+      "task": "Trace the background search index worker that starts automatically when its module loads.",
+      "expectedTargets": [
+        "startSearchIndexer"
+      ],
+      "selection": {
+        "selectedSymbol": "startSearchIndexer",
+        "reason": "selected",
+        "bestScore": 0.4167,
+        "scoreMargin": 0.3333,
+        "rankedCandidates": [
+          {
+            "symbol": "startSearchIndexer",
+            "fileName": "tests/_code_slicing_eval/startup-side-effect/runtime/searchWorker.ts",
+            "score": 0.4167,
+            "matchedTerms": [
+              "background",
+              "index",
+              "module",
+              "search",
+              "worker"
+            ]
+          },
+          {
+            "symbol": "startedWorkerNames",
+            "fileName": "tests/_code_slicing_eval/startup-side-effect/runtime/searchWorker.ts",
+            "score": 0.0833,
+            "matchedTerms": [
+              "worker"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "top-level-side-effect",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "startSearchIndexer",
+        "startedWorkerNames",
+        "startedWorkers"
+      ],
+      "expectedDeclarations": [
+        "startSearchIndexer",
+        "startedWorkers"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "startSearchIndexer",
+        "startedWorkers"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "startedWorkers.push(\"search-index\");",
+        "startSearchIndexer();"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 692,
+      "candidatePromptBytes": 692,
+      "baselineO200kTokens": 147,
+      "candidateO200kTokens": 147,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    }
+  ]
+}
