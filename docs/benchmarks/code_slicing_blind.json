@@ -1,0 +1,1658 @@
+{
+  "experiment": "blind-real-repository-code-slicing-v1",
+  "scope": "real repository TypeScript source; local-only Ollama gpt-oss:20b prompt counts; no CCR integration",
+  "targetSelector": {
+    "method": "local lexical query-term coverage over top-level function and class-method names, comments, and source",
+    "minimumQueryCoverage": 0.25,
+    "minimumBestVersusRunnerUpMargin": 0.08,
+    "note": "Task text omits expected target identifiers; a retrieval baseline, not a semantic understanding claim."
+  },
+  "dependencyClosure": "TypeScript checker resolves referenced declarations and imported aliases across the supplied source graph; methods retain their entire containing class. Dynamic access outside included const object literals, reflection, unresolved dependencies, unselected runtime imports, and top-level executable statements force unchanged fallback.",
+  "tokenCounter": {
+    "tokenizer": "OpenAI o200k_base",
+    "package": "js-tiktoken@1.0.21",
+    "scope": "complete JSON task/context content; excludes API message framing",
+    "localOnly": true
+  },
+  "ollamaTokenCounter": {
+    "model": "gpt-oss:20b",
+    "endpoint": "http://127.0.0.1:11434/api/chat",
+    "method": "Ollama /api/chat prompt_eval_count; one user message, num_predict=1",
+    "scope": "Uses the installed model's chat template for one user message; no application-specific system prompt or tool schema is supplied.",
+    "localOnly": true,
+    "failurePolicy": "Missing/unavailable local model or API errors fail the run; no tokenizer estimate fallback."
+  },
+  "limitations": [
+    "The labeled tasks are authored repository scenarios, not held-out production traffic; lexical overlap may overstate generalization.",
+    "Class-method retrieval is evaluated, but slicing retains the complete containing class rather than individual members.",
+    "Prompt counts do not measure semantic answer quality; Ollama counts are model-specific and not provider billing estimates."
+  ],
+  "summary": {
+    "scenarioCount": 14,
+    "positiveTargetCount": 12,
+    "truePositiveCount": 7,
+    "falsePositiveCount": 1,
+    "falseNegativeCount": 5,
+    "targetSelectionPrecision": 0.875,
+    "targetSelectionRecall": 0.5833,
+    "expectedAbstentionCount": 2,
+    "correctAbstentionCount": 2,
+    "unchangedFallbackCount": 10,
+    "fallbackIntegrityFailureCount": 0,
+    "fallbackPolicyFailureCount": 0,
+    "totalBaselineO200kTokens": 50725,
+    "totalCandidateO200kTokens": 30555,
+    "ollamaModel": "gpt-oss:20b",
+    "totalBaselineOllamaTokens": 51593,
+    "totalCandidateOllamaTokens": 31423,
+    "ollamaTokensSaved": 20170,
+    "o200kTokensSaved": 20170,
+    "reductionPercent": 39.76,
+    "expectedDeclarationMissCount": 0,
+    "requiredSymbolMissCount": 0,
+    "requiredFactMissCount": 0,
+    "baselineCompileFailureCount": 0,
+    "candidateCompileFailureCount": 0
+  },
+  "scenarios": [
+    {
+      "id": "repo-session-cache-path",
+      "control": "positive",
+      "task": "Choose the configured session-cache directory, using the operating system temporary folder when no override is set.",
+      "expectedTargets": [
+        "defaultSessionStorePath"
+      ],
+      "selection": {
+        "selectedSymbol": null,
+        "reason": "below-threshold",
+        "bestScore": 0.1538,
+        "scoreMargin": 0,
+        "rankedCandidates": [
+          {
+            "symbol": "defaultSessionStorePath",
+            "fileName": "tests/_code_slicing_eval/repo-session-cache-path/ha_core/cache/sessionStore.ts",
+            "score": 0.1538,
+            "matchedTerms": [
+              "cache",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.putCache",
+            "fileName": "tests/_code_slicing_eval/repo-session-cache-path/ha_core/cache/sessionStore.ts",
+            "score": 0.1538,
+            "matchedTerms": [
+              "cache",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.read",
+            "fileName": "tests/_code_slicing_eval/repo-session-cache-path/ha_core/cache/sessionStore.ts",
+            "score": 0.1538,
+            "matchedTerms": [
+              "no",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.resume",
+            "fileName": "tests/_code_slicing_eval/repo-session-cache-path/ha_core/cache/sessionStore.ts",
+            "score": 0.1538,
+            "matchedTerms": [
+              "cache",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.write",
+            "fileName": "tests/_code_slicing_eval/repo-session-cache-path/ha_core/cache/sessionStore.ts",
+            "score": 0.1538,
+            "matchedTerms": [
+              "session",
+              "temporary"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": false,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "selection-below-threshold",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "DEFAULT_TTL_MS",
+        "FileSessionStore",
+        "SESSION_FORMAT_VERSION",
+        "SessionRecord",
+        "SessionStatus",
+        "SessionStoreError",
+        "clone",
+        "defaultSessionStorePath",
+        "import:\"node:fs\"",
+        "import:\"node:os\"",
+        "import:\"node:path\"",
+        "isRecord",
+        "safeSessionName",
+        "validateRecord"
+      ],
+      "expectedDeclarations": [
+        "defaultSessionStorePath"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "defaultSessionStorePath"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "process.env.SMAGE_CACHE_DIR",
+        "join(tmpdir(), \"smage-sessions\")"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 9676,
+      "candidatePromptBytes": 9676,
+      "baselineO200kTokens": 2266,
+      "candidateO200kTokens": 2266,
+      "baselineOllamaTokens": 2328,
+      "candidateOllamaTokens": 2328,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-session-recovery",
+      "control": "positive",
+      "task": "Recover a corrupt persisted session record from its backup snapshot, then rewrite the primary record after recovery.",
+      "expectedTargets": [
+        "FileSessionStore.read"
+      ],
+      "selection": {
+        "selectedSymbol": "FileSessionStore.read",
+        "reason": "selected",
+        "bestScore": 0.5,
+        "scoreMargin": 0.25,
+        "rankedCandidates": [
+          {
+            "symbol": "FileSessionStore.read",
+            "fileName": "tests/_code_slicing_eval/repo-session-recovery/ha_core/cache/sessionStore.ts",
+            "score": 0.5,
+            "matchedTerms": [
+              "backup",
+              "its",
+              "record",
+              "recovery",
+              "session",
+              "snapshot"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.write",
+            "fileName": "tests/_code_slicing_eval/repo-session-recovery/ha_core/cache/sessionStore.ts",
+            "score": 0.25,
+            "matchedTerms": [
+              "backup",
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.appendHistory",
+            "fileName": "tests/_code_slicing_eval/repo-session-recovery/ha_core/cache/sessionStore.ts",
+            "score": 0.1667,
+            "matchedTerms": [
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.backupPath",
+            "fileName": "tests/_code_slicing_eval/repo-session-recovery/ha_core/cache/sessionStore.ts",
+            "score": 0.1667,
+            "matchedTerms": [
+              "backup",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.delete",
+            "fileName": "tests/_code_slicing_eval/repo-session-recovery/ha_core/cache/sessionStore.ts",
+            "score": 0.1667,
+            "matchedTerms": [
+              "record",
+              "session"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "dynamic-access",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "DEFAULT_TTL_MS",
+        "FileSessionStore",
+        "SESSION_FORMAT_VERSION",
+        "SessionRecord",
+        "SessionStatus",
+        "SessionStoreError",
+        "clone",
+        "defaultSessionStorePath",
+        "import:\"node:fs\"",
+        "import:\"node:os\"",
+        "import:\"node:path\"",
+        "isRecord",
+        "safeSessionName",
+        "validateRecord"
+      ],
+      "expectedDeclarations": [
+        "FileSessionStore",
+        "SessionStoreError"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "FileSessionStore",
+        "SessionStoreError"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "const backup = this.backupPath(session);",
+        "const recovered = this.readFile(backup, session);",
+        "this.write(recovered);"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 9677,
+      "candidatePromptBytes": 9677,
+      "baselineO200kTokens": 2266,
+      "candidateO200kTokens": 2266,
+      "baselineOllamaTokens": 2328,
+      "candidateOllamaTokens": 2328,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-session-continue",
+      "control": "positive",
+      "task": "Continue an existing active session, reject expired or deleted records, or create a fresh record with a new expiry.",
+      "expectedTargets": [
+        "FileSessionStore.resume"
+      ],
+      "selection": {
+        "selectedSymbol": "validateRecord",
+        "reason": "selected",
+        "bestScore": 0.4167,
+        "scoreMargin": 0.0833,
+        "rankedCandidates": [
+          {
+            "symbol": "validateRecord",
+            "fileName": "tests/_code_slicing_eval/repo-session-continue/ha_core/cache/sessionStore.ts",
+            "score": 0.4167,
+            "matchedTerms": [
+              "active",
+              "deleted",
+              "expired",
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.get",
+            "fileName": "tests/_code_slicing_eval/repo-session-continue/ha_core/cache/sessionStore.ts",
+            "score": 0.3333,
+            "matchedTerms": [
+              "active",
+              "expired",
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.inspect",
+            "fileName": "tests/_code_slicing_eval/repo-session-continue/ha_core/cache/sessionStore.ts",
+            "score": 0.3333,
+            "matchedTerms": [
+              "active",
+              "expired",
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.resume",
+            "fileName": "tests/_code_slicing_eval/repo-session-continue/ha_core/cache/sessionStore.ts",
+            "score": 0.3333,
+            "matchedTerms": [
+              "active",
+              "existing",
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.delete",
+            "fileName": "tests/_code_slicing_eval/repo-session-continue/ha_core/cache/sessionStore.ts",
+            "score": 0.25,
+            "matchedTerms": [
+              "deleted",
+              "record",
+              "session"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": false,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "top-level-side-effect",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "DEFAULT_TTL_MS",
+        "FileSessionStore",
+        "SESSION_FORMAT_VERSION",
+        "SessionRecord",
+        "SessionStatus",
+        "SessionStoreError",
+        "clone",
+        "defaultSessionStorePath",
+        "import:\"node:fs\"",
+        "import:\"node:os\"",
+        "import:\"node:path\"",
+        "isRecord",
+        "safeSessionName",
+        "validateRecord"
+      ],
+      "expectedDeclarations": [
+        "FileSessionStore",
+        "SessionRecord",
+        "SessionStoreError"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "FileSessionStore",
+        "SessionRecord",
+        "SessionStoreError"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "const existing = this.inspect(session);",
+        "Cannot resume ${existing.status} session",
+        "expiresAt: now + ttlMs"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 9676,
+      "candidatePromptBytes": 9676,
+      "baselineO200kTokens": 2269,
+      "candidateO200kTokens": 2269,
+      "baselineOllamaTokens": 2331,
+      "candidateOllamaTokens": 2331,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-session-history",
+      "control": "positive",
+      "task": "Append an entry to the persisted session history and refresh the record's update timestamp.",
+      "expectedTargets": [
+        "FileSessionStore.appendHistory"
+      ],
+      "selection": {
+        "selectedSymbol": "FileSessionStore.appendHistory",
+        "reason": "selected",
+        "bestScore": 0.5556,
+        "scoreMargin": 0.2222,
+        "rankedCandidates": [
+          {
+            "symbol": "FileSessionStore.appendHistory",
+            "fileName": "tests/_code_slicing_eval/repo-session-history/ha_core/cache/sessionStore.ts",
+            "score": 0.5556,
+            "matchedTerms": [
+              "append",
+              "entry",
+              "history",
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.resume",
+            "fileName": "tests/_code_slicing_eval/repo-session-history/ha_core/cache/sessionStore.ts",
+            "score": 0.3333,
+            "matchedTerms": [
+              "history",
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "validateRecord",
+            "fileName": "tests/_code_slicing_eval/repo-session-history/ha_core/cache/sessionStore.ts",
+            "score": 0.3333,
+            "matchedTerms": [
+              "history",
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.delete",
+            "fileName": "tests/_code_slicing_eval/repo-session-history/ha_core/cache/sessionStore.ts",
+            "score": 0.2222,
+            "matchedTerms": [
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.get",
+            "fileName": "tests/_code_slicing_eval/repo-session-history/ha_core/cache/sessionStore.ts",
+            "score": 0.2222,
+            "matchedTerms": [
+              "record",
+              "session"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "dynamic-access",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "DEFAULT_TTL_MS",
+        "FileSessionStore",
+        "SESSION_FORMAT_VERSION",
+        "SessionRecord",
+        "SessionStatus",
+        "SessionStoreError",
+        "clone",
+        "defaultSessionStorePath",
+        "import:\"node:fs\"",
+        "import:\"node:os\"",
+        "import:\"node:path\"",
+        "isRecord",
+        "safeSessionName",
+        "validateRecord"
+      ],
+      "expectedDeclarations": [
+        "FileSessionStore",
+        "SessionRecord"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "FileSessionStore",
+        "SessionRecord"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "record.history.push(clone(entry));",
+        "record.updatedAt = Date.now();"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 9652,
+      "candidatePromptBytes": 9652,
+      "baselineO200kTokens": 2263,
+      "candidateO200kTokens": 2263,
+      "baselineOllamaTokens": 2325,
+      "candidateOllamaTokens": 2325,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-provider-retry-policy",
+      "control": "positive",
+      "task": "Decide which provider failure categories should be retried and which should stop immediately.",
+      "expectedTargets": [
+        "classifyRetry"
+      ],
+      "selection": {
+        "selectedSymbol": null,
+        "reason": "below-threshold",
+        "bestScore": 0.1111,
+        "scoreMargin": 0,
+        "rankedCandidates": [
+          {
+            "symbol": "classifyRetry",
+            "fileName": "tests/_code_slicing_eval/repo-provider-retry-policy/ha_core/call/providers/errors.ts",
+            "score": 0.1111,
+            "matchedTerms": [
+              "provider"
+            ]
+          },
+          {
+            "symbol": "isProviderError",
+            "fileName": "tests/_code_slicing_eval/repo-provider-retry-policy/ha_core/call/providers/errors.ts",
+            "score": 0.1111,
+            "matchedTerms": [
+              "provider"
+            ]
+          },
+          {
+            "symbol": "normalizeError",
+            "fileName": "tests/_code_slicing_eval/repo-provider-retry-policy/ha_core/call/providers/errors.ts",
+            "score": 0.1111,
+            "matchedTerms": [
+              "provider"
+            ]
+          },
+          {
+            "symbol": "providerError",
+            "fileName": "tests/_code_slicing_eval/repo-provider-retry-policy/ha_core/call/providers/errors.ts",
+            "score": 0.1111,
+            "matchedTerms": [
+              "provider"
+            ]
+          },
+          {
+            "symbol": "withRetry",
+            "fileName": "tests/_code_slicing_eval/repo-provider-retry-policy/ha_core/call/providers/errors.ts",
+            "score": 0,
+            "matchedTerms": []
+          }
+        ]
+      },
+      "selectedRootIsExpected": false,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "selection-below-threshold",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "ProviderError",
+        "ProviderErrorType",
+        "classifyRetry",
+        "isProviderError",
+        "normalizeError",
+        "providerError",
+        "withRetry"
+      ],
+      "expectedDeclarations": [
+        "ProviderErrorType",
+        "classifyRetry"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "ProviderErrorType",
+        "classifyRetry"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "case \"transport\":",
+        "case \"rate_limit\":",
+        "return false;"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 3363,
+      "candidatePromptBytes": 3363,
+      "baselineO200kTokens": 835,
+      "candidateO200kTokens": 835,
+      "baselineOllamaTokens": 897,
+      "candidateOllamaTokens": 897,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-provider-error-record",
+      "control": "positive",
+      "task": "Build a consistent provider failure record with retry delay, retry-attempt metadata, and a timeout flag.",
+      "expectedTargets": [
+        "providerError"
+      ],
+      "selection": {
+        "selectedSymbol": "providerError",
+        "reason": "selected",
+        "bestScore": 0.3636,
+        "scoreMargin": 0.0909,
+        "rankedCandidates": [
+          {
+            "symbol": "providerError",
+            "fileName": "tests/_code_slicing_eval/repo-provider-error-record/ha_core/call/providers/errors.ts",
+            "score": 0.3636,
+            "matchedTerms": [
+              "delay",
+              "provider",
+              "retry",
+              "timeout"
+            ]
+          },
+          {
+            "symbol": "classifyRetry",
+            "fileName": "tests/_code_slicing_eval/repo-provider-error-record/ha_core/call/providers/errors.ts",
+            "score": 0.2727,
+            "matchedTerms": [
+              "provider",
+              "retry",
+              "timeout"
+            ]
+          },
+          {
+            "symbol": "isProviderError",
+            "fileName": "tests/_code_slicing_eval/repo-provider-error-record/ha_core/call/providers/errors.ts",
+            "score": 0.0909,
+            "matchedTerms": [
+              "provider"
+            ]
+          },
+          {
+            "symbol": "normalizeError",
+            "fileName": "tests/_code_slicing_eval/repo-provider-error-record/ha_core/call/providers/errors.ts",
+            "score": 0.0909,
+            "matchedTerms": [
+              "provider"
+            ]
+          },
+          {
+            "symbol": "withRetry",
+            "fileName": "tests/_code_slicing_eval/repo-provider-error-record/ha_core/call/providers/errors.ts",
+            "score": 0.0909,
+            "matchedTerms": [
+              "retry"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "dependency-slice",
+      "fallbackReason": null,
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "ProviderError",
+        "ProviderErrorType",
+        "classifyRetry",
+        "providerError"
+      ],
+      "expectedDeclarations": [
+        "ProviderErrorType",
+        "ProviderError",
+        "providerError",
+        "classifyRetry"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "ProviderError",
+        "providerError",
+        "classifyRetry"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "retryDelay: classifyRetry(type) ? 250 * (retryCount + 1) : undefined",
+        "timeout: type === \"timeout\""
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": false,
+      "baselinePromptBytes": 3374,
+      "candidatePromptBytes": 2299,
+      "baselineO200kTokens": 839,
+      "candidateO200kTokens": 562,
+      "baselineOllamaTokens": 901,
+      "candidateOllamaTokens": 624,
+      "o200kTokensSaved": 277,
+      "reductionPercent": 33.02,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-provider-error-normalize",
+      "control": "positive",
+      "task": "Convert thrown exceptions, text failures, or unknown values into a consistent internal provider error.",
+      "expectedTargets": [
+        "normalizeError"
+      ],
+      "selection": {
+        "selectedSymbol": "normalizeError",
+        "reason": "selected",
+        "bestScore": 0.3636,
+        "scoreMargin": 0.0909,
+        "rankedCandidates": [
+          {
+            "symbol": "normalizeError",
+            "fileName": "tests/_code_slicing_eval/repo-provider-error-normalize/ha_core/call/providers/errors.ts",
+            "score": 0.3636,
+            "matchedTerms": [
+              "error",
+              "internal",
+              "provider",
+              "unknown"
+            ]
+          },
+          {
+            "symbol": "classifyRetry",
+            "fileName": "tests/_code_slicing_eval/repo-provider-error-normalize/ha_core/call/providers/errors.ts",
+            "score": 0.2727,
+            "matchedTerms": [
+              "error",
+              "internal",
+              "provider"
+            ]
+          },
+          {
+            "symbol": "providerError",
+            "fileName": "tests/_code_slicing_eval/repo-provider-error-normalize/ha_core/call/providers/errors.ts",
+            "score": 0.2727,
+            "matchedTerms": [
+              "error",
+              "provider",
+              "unknown"
+            ]
+          },
+          {
+            "symbol": "isProviderError",
+            "fileName": "tests/_code_slicing_eval/repo-provider-error-normalize/ha_core/call/providers/errors.ts",
+            "score": 0.1818,
+            "matchedTerms": [
+              "error",
+              "provider"
+            ]
+          },
+          {
+            "symbol": "withRetry",
+            "fileName": "tests/_code_slicing_eval/repo-provider-error-normalize/ha_core/call/providers/errors.ts",
+            "score": 0,
+            "matchedTerms": []
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "dependency-slice",
+      "fallbackReason": null,
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "ProviderError",
+        "ProviderErrorType",
+        "classifyRetry",
+        "normalizeError",
+        "providerError"
+      ],
+      "expectedDeclarations": [
+        "ProviderError",
+        "normalizeError",
+        "providerError"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "ProviderError",
+        "normalizeError",
+        "providerError"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "providerError(\n            \"internal\",\n            provider,\n            \"unknown\",",
+        "\"Unknown error\""
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": false,
+      "baselinePromptBytes": 3372,
+      "candidatePromptBytes": 2934,
+      "baselineO200kTokens": 836,
+      "candidateO200kTokens": 699,
+      "baselineOllamaTokens": 898,
+      "candidateOllamaTokens": 761,
+      "o200kTokensSaved": 137,
+      "reductionPercent": 16.39,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-provider-response-shape",
+      "control": "positive",
+      "task": "Coerce a non-string response body to text and ensure the result always has a role and string content.",
+      "expectedTargets": [
+        "normalizeProviderResponse"
+      ],
+      "selection": {
+        "selectedSymbol": "normalizeProviderResponse",
+        "reason": "selected",
+        "bestScore": 0.4,
+        "scoreMargin": 0.1,
+        "rankedCandidates": [
+          {
+            "symbol": "normalizeProviderResponse",
+            "fileName": "tests/_code_slicing_eval/repo-provider-response-shape/ha_core/call/providers/providerNormalize.ts",
+            "score": 0.4,
+            "matchedTerms": [
+              "always",
+              "content",
+              "response",
+              "role"
+            ]
+          },
+          {
+            "symbol": "tokenCount",
+            "fileName": "tests/_code_slicing_eval/repo-provider-response-shape/ha_core/analyze/tokens.ts",
+            "score": 0.3,
+            "matchedTerms": [
+              "always",
+              "non",
+              "text"
+            ]
+          },
+          {
+            "symbol": "factorEntities",
+            "fileName": "tests/_code_slicing_eval/repo-provider-response-shape/ha_core/transform/entityDictionary.ts",
+            "score": 0.3,
+            "matchedTerms": [
+              "content",
+              "result",
+              "text"
+            ]
+          },
+          {
+            "symbol": "classifyIntent",
+            "fileName": "tests/_code_slicing_eval/repo-provider-response-shape/ha_core/analyze/classifier.ts",
+            "score": 0.2,
+            "matchedTerms": [
+              "result",
+              "text"
+            ]
+          },
+          {
+            "symbol": "classifyMessage",
+            "fileName": "tests/_code_slicing_eval/repo-provider-response-shape/ha_core/analyze/classifier.ts",
+            "score": 0.2,
+            "matchedTerms": [
+              "content",
+              "role"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "dependency-slice",
+      "fallbackReason": null,
+      "fullSourceFileCount": 12,
+      "slicedSourceFileCount": 2,
+      "selectedDeclarations": [
+        "ProviderResponse",
+        "import:\"./interface.js\"",
+        "normalizeProviderResponse"
+      ],
+      "expectedDeclarations": [
+        "ProviderResponse",
+        "normalizeProviderResponse"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "ProviderResponse",
+        "normalizeProviderResponse"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "typeof content === \"string\" ? content : String(content ?? \"\")",
+        "role,"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": false,
+      "baselinePromptBytes": 40731,
+      "candidatePromptBytes": 1006,
+      "baselineO200kTokens": 10252,
+      "candidateO200kTokens": 231,
+      "baselineOllamaTokens": 10314,
+      "candidateOllamaTokens": 293,
+      "o200kTokensSaved": 10021,
+      "reductionPercent": 97.75,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-role-aliases",
+      "control": "positive",
+      "task": "Map provider-specific model and developer role labels onto the internal assistant and system roles, with a safe default.",
+      "expectedTargets": [
+        "mapProviderRole"
+      ],
+      "selection": {
+        "selectedSymbol": "mapProviderRole",
+        "reason": "selected",
+        "bestScore": 0.5714,
+        "scoreMargin": 0.3571,
+        "rankedCandidates": [
+          {
+            "symbol": "mapProviderRole",
+            "fileName": "tests/_code_slicing_eval/repo-role-aliases/ha_core/call/providers/roles.ts",
+            "score": 0.5714,
+            "matchedTerms": [
+              "assistant",
+              "default",
+              "developer",
+              "map",
+              "model",
+              "provider",
+              "role",
+              "system"
+            ]
+          },
+          {
+            "symbol": "classifyMessage",
+            "fileName": "tests/_code_slicing_eval/repo-role-aliases/ha_core/analyze/classifier.ts",
+            "score": 0.2143,
+            "matchedTerms": [
+              "assistant",
+              "role",
+              "system"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.resume",
+            "fileName": "tests/_code_slicing_eval/repo-role-aliases/ha_core/cache/sessionStore.ts",
+            "score": 0.1429,
+            "matchedTerms": [
+              "default",
+              "safe"
+            ]
+          },
+          {
+            "symbol": "compress",
+            "fileName": "tests/_code_slicing_eval/repo-role-aliases/ha_core/compress.ts",
+            "score": 0.1429,
+            "matchedTerms": [
+              "default",
+              "system"
+            ]
+          },
+          {
+            "symbol": "intentToRoutingHints",
+            "fileName": "tests/_code_slicing_eval/repo-role-aliases/ha_core/analyze/classifier.ts",
+            "score": 0.0714,
+            "matchedTerms": [
+              "default"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "dependency-slice",
+      "fallbackReason": null,
+      "fullSourceFileCount": 11,
+      "slicedSourceFileCount": 2,
+      "selectedDeclarations": [
+        "SMAGEMessage",
+        "import:\"../../index.js\"",
+        "mapProviderRole"
+      ],
+      "expectedDeclarations": [
+        "SMAGEMessage",
+        "mapProviderRole"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "SMAGEMessage",
+        "mapProviderRole"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "case \"assistant_model\":",
+        "case \"system_instruction\":",
+        "default:\n            return \"user\";"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": false,
+      "baselinePromptBytes": 39691,
+      "candidatePromptBytes": 1133,
+      "baselineO200kTokens": 10005,
+      "candidateO200kTokens": 270,
+      "baselineOllamaTokens": 10067,
+      "candidateOllamaTokens": 332,
+      "o200kTokensSaved": 9735,
+      "reductionPercent": 97.3,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-schema-factor",
+      "control": "positive",
+      "task": "Encode repeated same-shaped scalar JSON records as a session-scoped row packet only when the packet reduces the token estimate.",
+      "expectedTargets": [
+        "factorJsonRecords"
+      ],
+      "selection": {
+        "selectedSymbol": "factorJsonRecords",
+        "reason": "selected",
+        "bestScore": 0.625,
+        "scoreMargin": 0.125,
+        "rankedCandidates": [
+          {
+            "symbol": "factorJsonRecords",
+            "fileName": "tests/_code_slicing_eval/repo-schema-factor/ha_core/transform/schemaFactoring.ts",
+            "score": 0.625,
+            "matchedTerms": [
+              "estimate",
+              "json",
+              "packet",
+              "records",
+              "same",
+              "scalar",
+              "session",
+              "shaped",
+              "token",
+              "when"
+            ]
+          },
+          {
+            "symbol": "restoreFactoredJson",
+            "fileName": "tests/_code_slicing_eval/repo-schema-factor/ha_core/transform/schemaFactoring.ts",
+            "score": 0.5,
+            "matchedTerms": [
+              "json",
+              "only",
+              "packet",
+              "records",
+              "row",
+              "same",
+              "scalar",
+              "session"
+            ]
+          },
+          {
+            "symbol": "factorEntities",
+            "fileName": "tests/_code_slicing_eval/repo-schema-factor/ha_core/transform/entityDictionary.ts",
+            "score": 0.4375,
+            "matchedTerms": [
+              "estimate",
+              "json",
+              "packet",
+              "repeated",
+              "same",
+              "session",
+              "token"
+            ]
+          },
+          {
+            "symbol": "restoreRepeatedEntities",
+            "fileName": "tests/_code_slicing_eval/repo-schema-factor/ha_core/transform/entityDictionary.ts",
+            "score": 0.3125,
+            "matchedTerms": [
+              "json",
+              "only",
+              "packet",
+              "repeated",
+              "session"
+            ]
+          },
+          {
+            "symbol": "compress",
+            "fileName": "tests/_code_slicing_eval/repo-schema-factor/ha_core/compress.ts",
+            "score": 0.1875,
+            "matchedTerms": [
+              "only",
+              "session",
+              "token"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "dynamic-access",
+      "fullSourceFileCount": 10,
+      "slicedSourceFileCount": 10,
+      "selectedDeclarations": [
+        "CANDIDATE",
+        "COMPACT_ENTITY_DICTIONARY_INSTRUCTIONS",
+        "CompactEntityPacket",
+        "DEFAULT_TTL_MS",
+        "EntityDictionaryPacket",
+        "EntityPacket",
+        "FactoredJson",
+        "FileSessionStore",
+        "INTENT_PATTERNS",
+        "IntentResult",
+        "IntentRoutingHints",
+        "JsonScalarType",
+        "MARKER",
+        "MAX_REFERENCE_ATTEMPTS",
+        "MIN_RECORDS",
+        "MessageKind",
+        "PACKET_MARKER",
+        "ProviderMetadata",
+        "ProviderMetadataScorer",
+        "ProviderScore",
+        "ProviderScoringPreferences",
+        "SCHEMA_VERSION",
+        "SESSION_FORMAT_VERSION",
+        "SMAGECompressParams",
+        "SMAGEMessage",
+        "SMAGEOptions",
+        "SMAGE_CACHE",
+        "SchemaDefinition",
+        "SchemaRegistryAccess",
+        "SessionRecord",
+        "SessionStatus",
+        "SessionStoreError",
+        "TopicResult",
+        "VERSION",
+        "buildDefinition",
+        "cacheAppend",
+        "cacheDelete",
+        "cacheGet",
+        "cachePut",
+        "cacheRetrieve",
+        "cacheStore",
+        "candidatesIn",
+        "classifyIntent",
+        "classifyMessage",
+        "classifyTopic",
+        "clone",
+        "compress",
+        "compressContent",
+        "configureSessionStore",
+        "defaultSessionStorePath",
+        "estimateSchemaTokens",
+        "factorEntities",
+        "factorJsonRecords",
+        "factorRepeatedEntities",
+        "factorRepeatedEntitiesCompact",
+        "getSessionSchemaRegistry",
+        "import:\"../analyze/tokens.js\"",
+        "import:\"../cache/store.js\"",
+        "import:\"../ha_core/analyze/classifier.js\"",
+        "import:\"../ha_core/analyze/tokens.js\"",
+        "import:\"../ha_core/index.js\"",
+        "import:\"../ha_core/transform/compressors/basic.js\"",
+        "import:\"../index.js\"",
+        "import:\"./schemaFactoring.js\"",
+        "import:\"node:crypto\"",
+        "import:\"node:fs\"",
+        "import:\"node:os\"",
+        "import:\"node:path\"",
+        "import:'../index.js'",
+        "import:'./sessionStore.js'",
+        "intentToRoutingHints",
+        "isRecord",
+        "isSchemaDefinition",
+        "makeReference",
+        "msg",
+        "putSessionSchemaRegistry",
+        "referenceFor",
+        "restoreFactoredJson",
+        "restoreRepeatedEntities",
+        "retrieveOriginal",
+        "safeSessionName",
+        "sameSchema",
+        "scalarType",
+        "sessionRegistry",
+        "sessionStore",
+        "tokenCount",
+        "validateRecord"
+      ],
+      "expectedDeclarations": [
+        "SchemaDefinition",
+        "SchemaRegistryAccess",
+        "FactoredJson",
+        "factorJsonRecords",
+        "buildDefinition",
+        "makeReference"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "SchemaRegistryAccess",
+        "factorJsonRecords",
+        "buildDefinition",
+        "makeReference",
+        "estimateSchemaTokens"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "if (!Array.isArray(parsed)) return null;",
+        "if (estimatedTokensAfter >= estimatedTokensBefore) return null;",
+        "registryAccess.write(session, registry);"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 39040,
+      "candidatePromptBytes": 39040,
+      "baselineO200kTokens": 9845,
+      "candidateO200kTokens": 9845,
+      "baselineOllamaTokens": 9907,
+      "candidateOllamaTokens": 9907,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-session-record-expiry",
+      "control": "positive",
+      "task": "Read a persisted session record and mark it expired when its deadline has passed, clearing its schema registry.",
+      "expectedTargets": [
+        "FileSessionStore.get"
+      ],
+      "selection": {
+        "selectedSymbol": null,
+        "reason": "ambiguous",
+        "bestScore": 0.4615,
+        "scoreMargin": 0,
+        "rankedCandidates": [
+          {
+            "symbol": "FileSessionStore.get",
+            "fileName": "tests/_code_slicing_eval/repo-session-record-expiry/ha_core/cache/sessionStore.ts",
+            "score": 0.4615,
+            "matchedTerms": [
+              "expired",
+              "read",
+              "record",
+              "registry",
+              "schema",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.inspect",
+            "fileName": "tests/_code_slicing_eval/repo-session-record-expiry/ha_core/cache/sessionStore.ts",
+            "score": 0.4615,
+            "matchedTerms": [
+              "expired",
+              "read",
+              "record",
+              "registry",
+              "schema",
+              "session"
+            ]
+          },
+          {
+            "symbol": "validateRecord",
+            "fileName": "tests/_code_slicing_eval/repo-session-record-expiry/ha_core/cache/sessionStore.ts",
+            "score": 0.3846,
+            "matchedTerms": [
+              "expired",
+              "record",
+              "registry",
+              "schema",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.delete",
+            "fileName": "tests/_code_slicing_eval/repo-session-record-expiry/ha_core/cache/sessionStore.ts",
+            "score": 0.3077,
+            "matchedTerms": [
+              "record",
+              "registry",
+              "schema",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.getSchemaRegistry",
+            "fileName": "tests/_code_slicing_eval/repo-session-record-expiry/ha_core/cache/sessionStore.ts",
+            "score": 0.3077,
+            "matchedTerms": [
+              "record",
+              "registry",
+              "schema",
+              "session"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": false,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "selection-ambiguous",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "DEFAULT_TTL_MS",
+        "FileSessionStore",
+        "SESSION_FORMAT_VERSION",
+        "SessionRecord",
+        "SessionStatus",
+        "SessionStoreError",
+        "clone",
+        "defaultSessionStorePath",
+        "import:\"node:fs\"",
+        "import:\"node:os\"",
+        "import:\"node:path\"",
+        "isRecord",
+        "safeSessionName",
+        "validateRecord"
+      ],
+      "expectedDeclarations": [
+        "FileSessionStore",
+        "SessionRecord"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "FileSessionStore",
+        "SessionRecord"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "record.expiresAt <= Date.now()",
+        "record.status = \"expired\";",
+        "record.schemaRegistry = {};"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 9672,
+      "candidatePromptBytes": 9672,
+      "baselineO200kTokens": 2267,
+      "candidateO200kTokens": 2267,
+      "baselineOllamaTokens": 2329,
+      "candidateOllamaTokens": 2329,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-session-inspection",
+      "control": "positive",
+      "task": "Examine a session record's current status, marking it expired and clearing its schema registry when its deadline passes.",
+      "expectedTargets": [
+        "FileSessionStore.inspect"
+      ],
+      "selection": {
+        "selectedSymbol": null,
+        "reason": "ambiguous",
+        "bestScore": 0.4286,
+        "scoreMargin": 0,
+        "rankedCandidates": [
+          {
+            "symbol": "FileSessionStore.get",
+            "fileName": "tests/_code_slicing_eval/repo-session-inspection/ha_core/cache/sessionStore.ts",
+            "score": 0.4286,
+            "matchedTerms": [
+              "expired",
+              "record",
+              "registry",
+              "schema",
+              "session",
+              "status"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.inspect",
+            "fileName": "tests/_code_slicing_eval/repo-session-inspection/ha_core/cache/sessionStore.ts",
+            "score": 0.4286,
+            "matchedTerms": [
+              "expired",
+              "record",
+              "registry",
+              "schema",
+              "session",
+              "status"
+            ]
+          },
+          {
+            "symbol": "validateRecord",
+            "fileName": "tests/_code_slicing_eval/repo-session-inspection/ha_core/cache/sessionStore.ts",
+            "score": 0.4286,
+            "matchedTerms": [
+              "expired",
+              "record",
+              "registry",
+              "schema",
+              "session",
+              "status"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.delete",
+            "fileName": "tests/_code_slicing_eval/repo-session-inspection/ha_core/cache/sessionStore.ts",
+            "score": 0.3571,
+            "matchedTerms": [
+              "record",
+              "registry",
+              "schema",
+              "session",
+              "status"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.resume",
+            "fileName": "tests/_code_slicing_eval/repo-session-inspection/ha_core/cache/sessionStore.ts",
+            "score": 0.3571,
+            "matchedTerms": [
+              "record",
+              "registry",
+              "schema",
+              "session",
+              "status"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": false,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "selection-ambiguous",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "DEFAULT_TTL_MS",
+        "FileSessionStore",
+        "SESSION_FORMAT_VERSION",
+        "SessionRecord",
+        "SessionStatus",
+        "SessionStoreError",
+        "clone",
+        "defaultSessionStorePath",
+        "import:\"node:fs\"",
+        "import:\"node:os\"",
+        "import:\"node:path\"",
+        "isRecord",
+        "safeSessionName",
+        "validateRecord"
+      ],
+      "expectedDeclarations": [
+        "FileSessionStore",
+        "SessionRecord"
+      ],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [
+        "FileSessionStore",
+        "SessionRecord"
+      ],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [
+        "record.expiresAt <= Date.now()",
+        "record.schemaRegistry = {};",
+        "return clone(record);"
+      ],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 9681,
+      "candidatePromptBytes": 9681,
+      "baselineO200kTokens": 2269,
+      "candidateO200kTokens": 2269,
+      "baselineOllamaTokens": 2331,
+      "candidateOllamaTokens": 2331,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-session-ambiguous-operation",
+      "control": "ambiguous",
+      "task": "Review the persisted session record.",
+      "expectedTargets": [],
+      "selection": {
+        "selectedSymbol": null,
+        "reason": "ambiguous",
+        "bestScore": 0.5,
+        "scoreMargin": 0,
+        "rankedCandidates": [
+          {
+            "symbol": "FileSessionStore.appendHistory",
+            "fileName": "tests/_code_slicing_eval/repo-session-ambiguous-operation/ha_core/cache/sessionStore.ts",
+            "score": 0.5,
+            "matchedTerms": [
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.delete",
+            "fileName": "tests/_code_slicing_eval/repo-session-ambiguous-operation/ha_core/cache/sessionStore.ts",
+            "score": 0.5,
+            "matchedTerms": [
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.get",
+            "fileName": "tests/_code_slicing_eval/repo-session-ambiguous-operation/ha_core/cache/sessionStore.ts",
+            "score": 0.5,
+            "matchedTerms": [
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.getMessage",
+            "fileName": "tests/_code_slicing_eval/repo-session-ambiguous-operation/ha_core/cache/sessionStore.ts",
+            "score": 0.5,
+            "matchedTerms": [
+              "record",
+              "session"
+            ]
+          },
+          {
+            "symbol": "FileSessionStore.getOrCreate",
+            "fileName": "tests/_code_slicing_eval/repo-session-ambiguous-operation/ha_core/cache/sessionStore.ts",
+            "score": 0.5,
+            "matchedTerms": [
+              "record",
+              "session"
+            ]
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "selection-ambiguous",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "DEFAULT_TTL_MS",
+        "FileSessionStore",
+        "SESSION_FORMAT_VERSION",
+        "SessionRecord",
+        "SessionStatus",
+        "SessionStoreError",
+        "clone",
+        "defaultSessionStorePath",
+        "import:\"node:fs\"",
+        "import:\"node:os\"",
+        "import:\"node:path\"",
+        "isRecord",
+        "safeSessionName",
+        "validateRecord"
+      ],
+      "expectedDeclarations": [],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 9597,
+      "candidatePromptBytes": 9597,
+      "baselineO200kTokens": 2253,
+      "candidateO200kTokens": 2253,
+      "baselineOllamaTokens": 2315,
+      "candidateOllamaTokens": 2315,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    },
+    {
+      "id": "repo-session-unrelated-ui",
+      "control": "no-match",
+      "task": "Crop a profile image into a circle and apply a dark background.",
+      "expectedTargets": [],
+      "selection": {
+        "selectedSymbol": null,
+        "reason": "below-threshold",
+        "bestScore": 0,
+        "scoreMargin": 0,
+        "rankedCandidates": [
+          {
+            "symbol": "clone",
+            "fileName": "tests/_code_slicing_eval/repo-session-unrelated-ui/ha_core/cache/sessionStore.ts",
+            "score": 0,
+            "matchedTerms": []
+          },
+          {
+            "symbol": "defaultSessionStorePath",
+            "fileName": "tests/_code_slicing_eval/repo-session-unrelated-ui/ha_core/cache/sessionStore.ts",
+            "score": 0,
+            "matchedTerms": []
+          },
+          {
+            "symbol": "FileSessionStore.appendHistory",
+            "fileName": "tests/_code_slicing_eval/repo-session-unrelated-ui/ha_core/cache/sessionStore.ts",
+            "score": 0,
+            "matchedTerms": []
+          },
+          {
+            "symbol": "FileSessionStore.backupPath",
+            "fileName": "tests/_code_slicing_eval/repo-session-unrelated-ui/ha_core/cache/sessionStore.ts",
+            "score": 0,
+            "matchedTerms": []
+          },
+          {
+            "symbol": "FileSessionStore.delete",
+            "fileName": "tests/_code_slicing_eval/repo-session-unrelated-ui/ha_core/cache/sessionStore.ts",
+            "score": 0,
+            "matchedTerms": []
+          }
+        ]
+      },
+      "selectedRootIsExpected": true,
+      "candidateMode": "unchanged-fallback",
+      "fallbackReason": "selection-below-threshold",
+      "fullSourceFileCount": 1,
+      "slicedSourceFileCount": 1,
+      "selectedDeclarations": [
+        "DEFAULT_TTL_MS",
+        "FileSessionStore",
+        "SESSION_FORMAT_VERSION",
+        "SessionRecord",
+        "SessionStatus",
+        "SessionStoreError",
+        "clone",
+        "defaultSessionStorePath",
+        "import:\"node:fs\"",
+        "import:\"node:os\"",
+        "import:\"node:path\"",
+        "isRecord",
+        "safeSessionName",
+        "validateRecord"
+      ],
+      "expectedDeclarations": [],
+      "missingExpectedDeclarations": [],
+      "requiredSymbols": [],
+      "missingRequiredSymbols": [],
+      "requiredFacts": [],
+      "missingRequiredFacts": [],
+      "fallbackUnchanged": true,
+      "baselinePromptBytes": 9624,
+      "candidatePromptBytes": 9624,
+      "baselineO200kTokens": 2260,
+      "candidateO200kTokens": 2260,
+      "baselineOllamaTokens": 2322,
+      "candidateOllamaTokens": 2322,
+      "o200kTokensSaved": 0,
+      "reductionPercent": 0,
+      "baselineDiagnostics": [],
+      "candidateDiagnostics": []
+    }
+  ]
+}

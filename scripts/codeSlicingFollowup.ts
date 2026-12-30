@@ -15,9 +15,12 @@ import {
     type CodeSlicingScenario,
     type CodeSlicingSourceFile,
 } from "../tests/transform/codeSlicingFollowupFixtures.js";
+import { codeSlicingBlindScenarios } from "../tests/transform/codeSlicingBlindFixtures.js";
 
 const MINIMUM_QUERY_COVERAGE = 0.25;
 const MINIMUM_SCORE_MARGIN = 0.08;
+const OLLAMA_MODEL = "gpt-oss:20b";
+const OLLAMA_CHAT_URL = "http://127.0.0.1:11434/api/chat";
 const STOP_WORDS = new Set([
     "a",
     "an",
@@ -71,7 +74,22 @@ const STOP_WORDS = new Set([
     "new",
 ]);
 const encoder = getEncoding("o200k_base");
+const configPath = resolve("tsconfig.json");
+const configResult = ts.readConfigFile(configPath, ts.sys.readFile);
+if (configResult.error) {
+    throw new Error(
+        ts.flattenDiagnosticMessageText(configResult.error.messageText, "\n"),
+    );
+}
+const projectCompilerOptions = ts.parseJsonConfigFileContent(
+    configResult.config,
+    ts.sys,
+    process.cwd(),
+    { noEmit: true },
+    configPath,
+);
 const COMPILER_OPTIONS: ts.CompilerOptions = {
+    ...projectCompilerOptions.options,
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     noEmit: true,
@@ -84,7 +102,8 @@ const COMPILER_OPTIONS: ts.CompilerOptions = {
 interface FunctionCandidate {
     symbol: string;
     fileName: string;
-    statement: ts.FunctionDeclaration;
+    statement: ts.FunctionDeclaration | ts.MethodDeclaration;
+    parentClass?: ts.ClassDeclaration;
     sourceFile: ts.SourceFile;
     terms: Set<string>;
 }
@@ -140,6 +159,8 @@ interface ScenarioResult {
     candidatePromptBytes: number;
     baselineO200kTokens: number;
     candidateO200kTokens: number;
+    baselineOllamaTokens: number | null;
+    candidateOllamaTokens: number | null;
     o200kTokensSaved: number;
     reductionPercent: number;
     baselineDiagnostics: DiagnosticResult[];
@@ -167,6 +188,39 @@ function tokenEstimate(text: string): number {
     return encoder.encode(text).length;
 }
 
+async function ollamaTokenCount(prompt: string): Promise<number> {
+    const response = await fetch(OLLAMA_CHAT_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            model: OLLAMA_MODEL,
+            messages: [{ role: "user", content: prompt }],
+            stream: false,
+            think: false,
+            keep_alive: "5m",
+            options: { num_predict: 1 },
+        }),
+        signal: AbortSignal.timeout(180_000),
+    });
+    if (!response.ok) {
+        throw new Error(
+            `Local Ollama request failed (${response.status}): ${await response.text()}`,
+        );
+    }
+    const result: unknown = await response.json();
+    if (
+        typeof result !== "object" ||
+        result === null ||
+        !("prompt_eval_count" in result) ||
+        typeof result.prompt_eval_count !== "number"
+    ) {
+        throw new Error(
+            `Local Ollama response omitted prompt_eval_count for ${OLLAMA_MODEL}`,
+        );
+    }
+    return result.prompt_eval_count;
+}
+
 function sourceMap(
     files: CodeSlicingSourceFile[],
     projectId: string,
@@ -184,7 +238,26 @@ function sourceMap(
 function createVirtualProgram(
     sources: Map<string, string>,
 ): ts.Program {
-    const host = ts.createCompilerHost(COMPILER_OPTIONS);
+    const firstSource = sources.keys().next().value as string | undefined;
+    if (!firstSource) {
+        throw new Error("Cannot compile a source graph with no files");
+    }
+    const marker = `${sep}_code_slicing_eval${sep}`;
+    const markerIndex = firstSource.indexOf(marker);
+    if (markerIndex < 0) {
+        throw new Error(`Not an evaluation source path: ${firstSource}`);
+    }
+    const projectPathStart = markerIndex + marker.length;
+    const projectPathEnd = firstSource.indexOf(sep, projectPathStart);
+    const fixtureRoot =
+        projectPathEnd < 0
+            ? firstSource
+            : firstSource.slice(0, projectPathEnd);
+    const compilerOptions = {
+        ...COMPILER_OPTIONS,
+        baseUrl: fixtureRoot,
+    };
+    const host = ts.createCompilerHost(compilerOptions);
     const defaultFileExists = host.fileExists.bind(host);
     const defaultReadFile = host.readFile.bind(host);
     const defaultGetSourceFile = host.getSourceFile.bind(host);
@@ -235,7 +308,7 @@ function createVirtualProgram(
 
     return ts.createProgram({
         rootNames: [...sources.keys()],
-        options: COMPILER_OPTIONS,
+        options: compilerOptions,
         host,
     });
 }
@@ -312,6 +385,32 @@ function getFunctionCandidates(
                 sourceFile,
                 terms: tokenizeWords(`${symbol}\n${text}`),
             });
+        }
+        for (const statement of sourceFile.statements) {
+            if (!ts.isClassDeclaration(statement) || !statement.name) continue;
+            for (const member of statement.members) {
+                if (
+                    !ts.isMethodDeclaration(member) ||
+                    !member.name ||
+                    (!ts.isIdentifier(member.name) &&
+                        !ts.isStringLiteral(member.name))
+                ) {
+                    continue;
+                }
+                const symbol = `${statement.name.text}.${member.name.text}`;
+                const text = sourceFile.text.slice(
+                    member.getFullStart(),
+                    member.end,
+                );
+                candidates.push({
+                    symbol,
+                    fileName,
+                    statement: member,
+                    parentClass: statement,
+                    sourceFile,
+                    terms: tokenizeWords(`${symbol}\n${text}`),
+                });
+            }
         }
     }
     return candidates;
@@ -412,7 +511,13 @@ function declarationClosure(
         pending.push(statement);
     };
 
-    include(root.statement);
+    const rootStatement =
+        root.parentClass ??
+        (ts.isFunctionDeclaration(root.statement) ? root.statement : null);
+    if (!rootStatement) {
+        throw new Error(`Could not find a top-level declaration for "${root.symbol}"`);
+    }
+    include(rootStatement);
     while (pending.length > 0) {
         const statement = pending.pop();
         if (!statement || ts.isImportDeclaration(statement)) continue;
@@ -724,9 +829,20 @@ function promptContent(
     return JSON.stringify({ task, instruction, files });
 }
 
-function runScenario(scenario: CodeSlicingScenario) {
+async function runScenario(
+    scenario: CodeSlicingScenario,
+    includeOllamaCounts: boolean,
+): Promise<ScenarioResult> {
     for (const expectedTarget of scenario.expectedTargets) {
-        if (scenario.task.toLowerCase().includes(expectedTarget.toLowerCase())) {
+        const targetParts = expectedTarget.split(".");
+        if (
+            targetParts.some((targetPart) =>
+                new RegExp(
+                    `\\b${targetPart.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+                    "i",
+                ).test(scenario.task),
+            )
+        ) {
             throw new Error(
                 `Scenario "${scenario.id}" leaks target symbol "${expectedTarget}" into its task`,
             );
@@ -826,6 +942,14 @@ function runScenario(scenario: CodeSlicingScenario) {
               );
     const baselineO200kTokens = tokenEstimate(baselinePrompt);
     const candidateO200kTokens = tokenEstimate(candidatePrompt);
+    const baselineOllamaTokens = includeOllamaCounts
+        ? await ollamaTokenCount(baselinePrompt)
+        : null;
+    const candidateOllamaTokens = includeOllamaCounts
+        ? candidatePrompt === baselinePrompt
+            ? baselineOllamaTokens
+            : await ollamaTokenCount(candidatePrompt)
+        : null;
     const result: ScenarioResult = {
         id: scenario.id,
         control: scenario.control,
@@ -861,6 +985,8 @@ function runScenario(scenario: CodeSlicingScenario) {
         candidatePromptBytes: Buffer.byteLength(candidatePrompt, "utf8"),
         baselineO200kTokens,
         candidateO200kTokens,
+        baselineOllamaTokens,
+        candidateOllamaTokens,
         o200kTokensSaved: baselineO200kTokens - candidateO200kTokens,
         reductionPercent:
             baselineO200kTokens === 0
@@ -876,7 +1002,26 @@ function runScenario(scenario: CodeSlicingScenario) {
     return result;
 }
 
-const results = codeSlicingFollowupScenarios.map(runScenario);
+const blindMode = process.argv.includes("--blind");
+const includeOllamaCounts =
+    blindMode && !process.argv.includes("--skip-ollama");
+const activeScenarios = blindMode
+    ? codeSlicingBlindScenarios
+    : codeSlicingFollowupScenarios;
+const results: ScenarioResult[] = [];
+for (const scenario of activeScenarios) {
+    const result = await runScenario(scenario, includeOllamaCounts);
+    results.push(result);
+    if (includeOllamaCounts) {
+        console.log(
+            JSON.stringify({
+                scenario: result.id,
+                baselineOllamaTokens: result.baselineOllamaTokens,
+                candidateOllamaTokens: result.candidateOllamaTokens,
+            }),
+        );
+    }
+}
 const expectedPositiveTargets = results.flatMap((result) =>
     result.expectedTargets.map((symbol) => ({ id: result.id, symbol })),
 );
@@ -944,6 +1089,13 @@ const summary = {
             !result.fallbackUnchanged,
     ).length,
     fallbackPolicyFailureCount: results.filter((result) => {
+        const scenario = activeScenarios.find(
+            (candidate) => candidate.id === result.id,
+        );
+        if (scenario?.expectedCandidateMode === "either") return false;
+        if (scenario?.expectedCandidateMode) {
+            return result.candidateMode !== scenario.expectedCandidateMode;
+        }
         switch (result.control) {
             case "positive":
                 return result.candidateMode !== "dependency-slice";
@@ -971,6 +1123,30 @@ const summary = {
     }).length,
     totalBaselineO200kTokens,
     totalCandidateO200kTokens,
+    ...(includeOllamaCounts
+        ? {
+              ollamaModel: OLLAMA_MODEL,
+              totalBaselineOllamaTokens: results.reduce(
+                  (total, result) => total + (result.baselineOllamaTokens ?? 0),
+                  0,
+              ),
+              totalCandidateOllamaTokens: results.reduce(
+                  (total, result) => total + (result.candidateOllamaTokens ?? 0),
+                  0,
+              ),
+              ollamaTokensSaved:
+                  results.reduce(
+                      (total, result) =>
+                          total + (result.baselineOllamaTokens ?? 0),
+                      0,
+                  ) -
+                  results.reduce(
+                      (total, result) =>
+                          total + (result.candidateOllamaTokens ?? 0),
+                      0,
+                  ),
+          }
+        : {}),
     o200kTokensSaved: totalBaselineO200kTokens - totalCandidateO200kTokens,
     reductionPercent:
         totalBaselineO200kTokens === 0
@@ -1000,32 +1176,59 @@ const summary = {
     ).length,
 };
 const report = {
-    experiment: "natural-language-multifile-code-slicing-v1",
-    scope: "offline TypeScript fixtures; no source sent to an API and no CCR integration",
+    experiment: blindMode
+        ? "blind-real-repository-code-slicing-v1"
+        : "natural-language-multifile-code-slicing-v1",
+    scope: blindMode
+        ? "real repository TypeScript source; local-only Ollama gpt-oss:20b prompt counts; no CCR integration"
+        : "offline TypeScript fixtures; no source sent to an API and no CCR integration",
     targetSelector: {
-        method: "local lexical query-term coverage over top-level function names, comments, and source",
+        method: "local lexical query-term coverage over top-level function and class-method names, comments, and source",
         minimumQueryCoverage: MINIMUM_QUERY_COVERAGE,
         minimumBestVersusRunnerUpMargin: MINIMUM_SCORE_MARGIN,
-        note: "A retrieval baseline, not a semantic understanding claim.",
+        note: "Task text omits expected target identifiers; a retrieval baseline, not a semantic understanding claim.",
     },
     dependencyClosure:
-        "TypeScript checker resolves referenced declarations and imported aliases across fixture files; dynamic access outside included const object literals, reflection, unresolved dependencies, unselected runtime imports, and top-level executable statements force unchanged fallback.",
+        "TypeScript checker resolves referenced declarations and imported aliases across the supplied source graph; methods retain their entire containing class. Dynamic access outside included const object literals, reflection, unresolved dependencies, unselected runtime imports, and top-level executable statements force unchanged fallback.",
     tokenCounter: {
         tokenizer: "OpenAI o200k_base",
         package: "js-tiktoken@1.0.21",
         scope: "complete JSON task/context content; excludes API message framing",
         localOnly: true,
     },
-    limitations: [
-        "The corpus is small and purpose-built; lexical overlap with comments may overstate performance on unseen requests.",
-        "Function-level selection does not cover class methods or runtime semantic answer quality.",
-    ],
+    ...(includeOllamaCounts
+        ? {
+              ollamaTokenCounter: {
+                  model: OLLAMA_MODEL,
+                  endpoint: OLLAMA_CHAT_URL,
+                  method: "Ollama /api/chat prompt_eval_count; one user message, num_predict=1",
+                  scope: "Uses the installed model's chat template for one user message; no application-specific system prompt or tool schema is supplied.",
+                  localOnly: true,
+                  failurePolicy:
+                      "Missing/unavailable local model or API errors fail the run; no tokenizer estimate fallback.",
+              },
+          }
+        : {}),
+    limitations: blindMode
+        ? [
+              "The labeled tasks are authored repository scenarios, not held-out production traffic; lexical overlap may overstate generalization.",
+              "Class-method retrieval is evaluated, but slicing retains the complete containing class rather than individual members.",
+              "Prompt counts do not measure semantic answer quality; Ollama counts are model-specific and not provider billing estimates.",
+          ]
+        : [
+              "The corpus is small and purpose-built; lexical overlap with comments may overstate performance on unseen requests.",
+              "Function-level selection does not cover class methods or runtime semantic answer quality.",
+          ],
     summary,
     scenarios: results,
 };
 const outputPath =
-    process.env.SMAGE_CODE_SLICING_FOLLOWUP_OUTPUT ??
-    "docs/benchmarks/code_slicing_followup.json";
+    (blindMode
+        ? process.env.SMAGE_CODE_SLICING_BLIND_OUTPUT
+        : process.env.SMAGE_CODE_SLICING_FOLLOWUP_OUTPUT) ??
+    (blindMode
+        ? "docs/benchmarks/code_slicing_blind.json"
+        : "docs/benchmarks/code_slicing_followup.json");
 const outputFile = isAbsolute(outputPath)
     ? outputPath
     : join(process.cwd(), outputPath);
@@ -1042,5 +1245,7 @@ if (
     summary.fallbackIntegrityFailureCount > 0 ||
     summary.fallbackPolicyFailureCount > 0
 ) {
-    throw new Error("Code-slicing follow-up failed retention, fallback, or compile checks");
+    throw new Error(
+        `Code-slicing ${blindMode ? "blind" : "follow-up"} evaluation failed retention, fallback, or compile checks`,
+    );
 }

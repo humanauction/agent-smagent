@@ -12,7 +12,8 @@
         "ast:characterize": "tsx scripts/astRoundTripCharacterization.ts",
         "ast:token-experiment": "tsx scripts/astTokenReductionExperiment.ts",
         "code:slice-experiment": "tsx scripts/codeSlicingExperiment.ts",
-        "code:slice-followup": "tsx scripts/codeSlicingFollowup.ts"
+        "code:slice-followup": "tsx scripts/codeSlicingFollowup.ts",
+        "code:slice-blind": "tsx scripts/codeSlicingFollowup.ts --blind"
     },
     "repository": {
         "type": "git",

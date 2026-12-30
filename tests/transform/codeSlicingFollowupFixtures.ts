@@ -15,6 +15,7 @@ export interface CodeSlicingScenario {
     task: string;
     files: CodeSlicingSourceFile[];
     control: CodeSlicingControl;
+    expectedCandidateMode?: "dependency-slice" | "unchanged-fallback" | "either";
     expectedTargets: string[];
     expectedDeclarations: string[];
     requiredSymbols: string[];
