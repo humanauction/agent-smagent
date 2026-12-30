@@ -1,0 +1,151 @@
+{
+  "experiment": "oracle-labeled-single-file-code-slicing-v1",
+  "scope": "dependency closure of labeled TypeScript top-level functions in the existing repository; no CCR integration",
+  "selection": "oracle target symbols supplied by the experiment; natural-language task-to-symbol selection is not measured",
+  "dependencyScope": "same-file declarations are resolved with the TypeScript checker; existing import statements are retained, but imported module source is outside the measured context",
+  "tokenEstimator": {
+    "name": "ha_core/analyze/tokens.ts tokenCount",
+    "method": "whitespace-delimited lexical estimate over task plus complete file/slice packet",
+    "caveat": "not a model/provider tokenizer; estimates do not establish API token savings"
+  },
+  "typescriptVersion": "6.0.3",
+  "summary": {
+    "targetCount": 4,
+    "totalBaselineTokenEstimate": 2802,
+    "totalSliceTokenEstimate": 1096,
+    "netTokenEstimateSaved": 1706,
+    "reductionPercent": 60.89,
+    "positiveSavingsTargetCount": 4,
+    "expectedDeclarationMissCount": 0,
+    "unresolvedLocalDependencyCount": 0,
+    "sliceCompileFailureCount": 0,
+    "baselineCompileFailureCount": 0
+  },
+  "targets": [
+    {
+      "fileName": "ha_core/transform/relevance.ts",
+      "task": "Trace how relevanceScore computes keyword overlap and recency; identify the declarations needed to change that calculation.",
+      "targetSymbol": "relevanceScore",
+      "selectedDeclarations": [
+        "import:\"../index.js\"",
+        "extractKeywords",
+        "relevanceScore"
+      ],
+      "omittedTopLevelStatementCount": 8,
+      "expectedDeclarations": [
+        "extractKeywords",
+        "relevanceScore"
+      ],
+      "missingExpectedDeclarations": [],
+      "unresolvedLocalDependencies": [],
+      "baselinePromptBytes": 9279,
+      "slicePromptBytes": 1674,
+      "baselinePromptTokenEstimate": 1079,
+      "slicePromptTokenEstimate": 178,
+      "netTokenEstimateSaved": 901,
+      "reductionPercent": 83.5,
+      "baselineDiagnostics": [],
+      "sliceDiagnostics": []
+    },
+    {
+      "fileName": "ha_core/transform/anchor.ts",
+      "task": "Update extractAnchor's role selection and fallback summary behavior.",
+      "targetSymbol": "extractAnchor",
+      "selectedDeclarations": [
+        "import:\"../index.js\"",
+        "CCRAnchor",
+        "extractAnchor"
+      ],
+      "omittedTopLevelStatementCount": 2,
+      "expectedDeclarations": [
+        "CCRAnchor",
+        "extractAnchor"
+      ],
+      "missingExpectedDeclarations": [],
+      "unresolvedLocalDependencies": [],
+      "baselinePromptBytes": 3647,
+      "slicePromptBytes": 2134,
+      "baselinePromptTokenEstimate": 411,
+      "slicePromptTokenEstimate": 232,
+      "netTokenEstimateSaved": 179,
+      "reductionPercent": 43.55,
+      "baselineDiagnostics": [],
+      "sliceDiagnostics": []
+    },
+    {
+      "fileName": "ha_learn/miner.ts",
+      "task": "Explain how collectSamples reads cached timeline entries and handles malformed data.",
+      "targetSymbol": "collectSamples",
+      "selectedDeclarations": [
+        "import:'../ha_core/cache/store.js'",
+        "import:\"./types.js\"",
+        "TimelineEntry",
+        "isRecord",
+        "messagesFrom",
+        "sampleFromEntry",
+        "collectSamples"
+      ],
+      "omittedTopLevelStatementCount": 1,
+      "expectedDeclarations": [
+        "TimelineEntry",
+        "isRecord",
+        "messagesFrom",
+        "sampleFromEntry",
+        "collectSamples"
+      ],
+      "missingExpectedDeclarations": [],
+      "unresolvedLocalDependencies": [],
+      "baselinePromptBytes": 4985,
+      "slicePromptBytes": 3149,
+      "baselinePromptTokenEstimate": 479,
+      "slicePromptTokenEstimate": 317,
+      "netTokenEstimateSaved": 162,
+      "reductionPercent": 33.82,
+      "baselineDiagnostics": [],
+      "sliceDiagnostics": []
+    },
+    {
+      "fileName": "ha_core/transform/schemaFactoring.ts",
+      "task": "Trace restoreFactoredJson's validation and safe rejection of malformed or stale schema packets.",
+      "targetSymbol": "restoreFactoredJson",
+      "selectedDeclarations": [
+        "import:\"../cache/store.js\"",
+        "PACKET_MARKER",
+        "SCHEMA_VERSION",
+        "JsonScalarType",
+        "SchemaDefinition",
+        "SchemaRegistryAccess",
+        "sessionRegistry",
+        "scalarType",
+        "isRecord",
+        "isSchemaDefinition",
+        "sameSchema",
+        "restoreFactoredJson"
+      ],
+      "omittedTopLevelStatementCount": 9,
+      "expectedDeclarations": [
+        "JsonScalarType",
+        "SchemaDefinition",
+        "SchemaRegistryAccess",
+        "PACKET_MARKER",
+        "SCHEMA_VERSION",
+        "sessionRegistry",
+        "isRecord",
+        "isSchemaDefinition",
+        "sameSchema",
+        "scalarType",
+        "restoreFactoredJson"
+      ],
+      "missingExpectedDeclarations": [],
+      "unresolvedLocalDependencies": [],
+      "baselinePromptBytes": 8368,
+      "slicePromptBytes": 4244,
+      "baselinePromptTokenEstimate": 833,
+      "slicePromptTokenEstimate": 369,
+      "netTokenEstimateSaved": 464,
+      "reductionPercent": 55.7,
+      "baselineDiagnostics": [],
+      "sliceDiagnostics": []
+    }
+  ]
+}

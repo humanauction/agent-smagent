@@ -9,7 +9,9 @@
         "proxy": "node --loader ts-node/esm ha_proxy/server.ts",
         "mcp": "node --loader ts-node/esm ha_mcp/server.ts",
         "cli": "node --loader ts-node/esm ha_cli/main.ts",
-        "ast:characterize": "tsx scripts/astRoundTripCharacterization.ts"
+        "ast:characterize": "tsx scripts/astRoundTripCharacterization.ts",
+        "ast:token-experiment": "tsx scripts/astTokenReductionExperiment.ts",
+        "code:slice-experiment": "tsx scripts/codeSlicingExperiment.ts"
     },
     "repository": {
         "type": "git",
